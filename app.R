@@ -18,10 +18,6 @@ suppressPackageStartupMessages({
   library(kableExtra)
   library(DT)
   library(lubridate)
-  library(randomForest)
-  library(xgboost)
-  library(pROC)
-  library(PRROC)
   library(htmlwidgets)
 })
 
@@ -32,7 +28,6 @@ app_dir <- normalizePath(".", winslash = "/", mustWork = FALSE)
 source(file.path(app_dir, "R", "data_validation.R"), local = TRUE)
 source(file.path(app_dir, "R", "gold_market_analysis.R"), local = TRUE)
 source(file.path(app_dir, "R", "insights_generator.R"), local = TRUE)
-source(file.path(app_dir, "R", "modeling.R"), local = TRUE)
 
 # -- Colour palette ------------------------------------------------------------
 SENTIMENT_COLOURS <- c(
@@ -625,7 +620,6 @@ ui <- fluidPage(
           "Home / Overview",
           "Data Exploration",
           "Analysis & Visualisations",
-          "Model Performance & Evaluation",
           "Insights & Conclusions",
           "Methodology & Data Sources"
         ),
@@ -839,12 +833,6 @@ server <- function(input, output, session) {
     generate_dynamic_plot_notes(filtered_df())
   })
 
-  model_results <- reactive({
-    m_df <- merged_market_df()
-    tgt <- if (!is.null(input$model_target)) input$model_target else "next_day_market"
-    run_chronological_models(m_df, target_mode = tgt, train_frac = 0.8)
-  })
-
   output$sidebar_record_count_ui <- renderUI({
     df_all <- active_df()
     df_flt <- filtered_df()
@@ -878,8 +866,6 @@ server <- function(input, output, session) {
       render_exploration_ui(active_df(), rv$bundle$report)
     } else if (input$page == "Analysis & Visualisations") {
       render_analysis_ui(active_df())
-    } else if (input$page == "Model Performance & Evaluation") {
-      render_modeling_ui()
     } else if (input$page == "Insights & Conclusions") {
       render_insights_ui(active_df(), dynamic_insights())
     } else {
@@ -891,12 +877,12 @@ server <- function(input, output, session) {
   render_home_ui <- function(df_kpi, val_rep, m_stats) {
     methodology_tbl <- tibble(
       Stage = c("Data Validation", "Univariate / Bivariate / Multivariate EDA",
-                "Market Return Analysis", "Chronological ML Evaluation"),
+                "Market Return Analysis", "Dynamic Insights & Reporting"),
       Purpose = c(
         "Required-column, date, sentiment, duplicate, and missing-value audit",
         "Headline polarity, volume, binary indicators, and correlation structure",
         "Same-day vs. 1d/3d/7d COMEX gold returns and significance testing",
-        "Chronological 80/20 Logistic Regression, Random Forest, and XGBoost"
+        "Live statistics, downloadable CSV findings, and automated PDF export"
       )
     )
 
@@ -932,7 +918,7 @@ server <- function(input, output, session) {
       list("01", "Data Validation", "Schema checks, malformed-date removal, invalid sentiment detection, and duplicate auditing"),
       list("02", "Exploratory Analysis", "Dynamic Univariate, Bivariate, and Multivariate visualisations with live filtered statistics"),
       list("03", "Real Market Returns", "Matching headlines to historical COMEX Gold (GC=F) closes for Same-Day, 1d, 3d, and 7d returns"),
-      list("04", "Chronological ML", "Out-of-sample Logistic Regression, Random Forest, and XGBoost without future-data leakage")
+      list("04", "Insights & Reporting", "Live-computed analytical findings, statistical significance, and PDF/CSV report exports")
     )
 
     tagList(
@@ -949,9 +935,9 @@ server <- function(input, output, session) {
           div(
             class = "overview-card",
             h4("Objective"),
-            tags$p(HTML(sprintf("Investigate whether <em>headline semantics</em> — sentiment polarity, information time-horizon, and comparative asset framing — explain contemporaneous moves and predict future <span class='hl-gold'>gold price direction</span> across <span class='hl-gold'>%s</span> validated headlines.", total_n))),
+            tags$p(HTML(sprintf("Investigate whether <em>headline semantics</em> — sentiment polarity, information time-horizon, and comparative asset framing — explain contemporaneous moves and relate to future <span class='hl-gold'>gold price direction</span> across <span class='hl-gold'>%s</span> validated headlines.", total_n))),
             h4("Problem Statement"),
-            tags$p(HTML("Headline annotation alignment measures internal label consistency, not future trading performance. This dashboard pairs the annotated news corpus with <span class='hl-gold'>real historical COMEX gold prices</span> to test same-day vs. multi-day forward returns and evaluate <span class='hl-blue'>chronological ML models</span>.")),
+            tags$p(HTML("Headline annotation alignment measures internal label consistency, not future trading performance. This dashboard pairs the annotated news corpus with <span class='hl-gold'>real historical COMEX gold prices</span> to test same-day vs. multi-day forward returns with <span class='hl-blue'>statistical significance</span>.")),
             h4("Methodology"),
             styled_kable(methodology_tbl)
           )
@@ -1689,151 +1675,6 @@ server <- function(input, output, session) {
     styled_kable(ms$sig_tests)
   })
 
-  # ── MODEL PERFORMANCE & EVALUATION UI ───────────────────────────────────────
-  render_modeling_ui <- function() {
-    tagList(
-      section_header_ui("Model Performance & Evaluation"),
-      div(
-        class = "overview-card",
-        fluidRow(
-          column(
-            6,
-            selectInput(
-              "model_target",
-              "Prediction Target (Chronological 80/20 Train/Test Split)",
-              choices = c(
-                "Actual Next-Day Gold Direction (GC=F Close[t+1] > Close[t])" = "next_day_market",
-                "Headline Implied Direction (Price_Up vs. Price_Down)"         = "headline_direction"
-              ),
-              selected = "next_day_market"
-            )
-          ),
-          column(
-            6,
-            uiOutput("model_split_summary_ui")
-          )
-        )
-      ),
-      uiOutput("model_kpis_ui"),
-      h4("Model Comparison (Held-Out Chronological Test Set)"),
-      uiOutput("model_comparison_table_ui"),
-      fluidRow(
-        column(6, plotlyOutput("model_roc_plot", height = "420px")),
-        column(6, plotlyOutput("model_pr_plot", height = "420px"))
-      ),
-      tags$hr(style = "border-color:#2c3e50;"),
-      fluidRow(
-        column(
-          6,
-          selectInput("cm_model_select", "Select Model for Confusion Matrix",
-                      choices = c("Logistic Regression", "Random Forest", "XGBoost"),
-                      selected = "XGBoost"),
-          plotlyOutput("model_cm_plot", height = "380px")
-        ),
-        column(
-          6,
-          plotlyOutput("model_imp_plot", height = "430px")
-        )
-      )
-    )
-  }
-
-  output$model_split_summary_ui <- renderUI({
-    mr <- model_results()
-    if (!isTRUE(mr$valid)) {
-      return(div(class = "alert-warn-dark", mr$message))
-    }
-    div(
-      style = "padding-top:0.4rem;",
-      HTML(sprintf(
-        "<span class='hl-gold'>Train:</span> %s (%s)<br/><span class='hl-blue'>Test:</span> %s (%s) &nbsp;|&nbsp; <span class='hl-gold'>Features:</span> %d (train-only vocab) &nbsp;|&nbsp; Test Up-rate: <span class='hl-pos'>%.1f%%</span>",
-        comma(mr$n_train), mr$train_range, comma(mr$n_test), mr$test_range, mr$n_features, mr$test_base_rate
-      ))
-    )
-  })
-
-  output$model_kpis_ui <- renderUI({
-    mr <- model_results()
-    if (!isTRUE(mr$valid)) return(NULL)
-    mt <- mr$metrics_tbl
-    best_acc <- mt %>% arrange(desc(Accuracy)) %>% dplyr::slice(1)
-    best_f1  <- mt %>% arrange(desc(`Macro F1`)) %>% dplyr::slice(1)
-    best_roc <- mt %>% arrange(desc(`ROC-AUC`)) %>% dplyr::slice(1)
-    best_pr  <- mt %>% arrange(desc(`PR-AUC`)) %>% dplyr::slice(1)
-    fluidRow(
-      column(3, kpi_card_ui("Best Test Accuracy", sprintf("%.2f%%", best_acc$Accuracy), best_acc$Model)),
-      column(3, kpi_card_ui("Best Macro F1-Score", sprintf("%.2f%%", best_f1$`Macro F1`), best_f1$Model)),
-      column(3, kpi_card_ui("Best ROC-AUC", sprintf("%.4f", best_roc$`ROC-AUC`), best_roc$Model)),
-      column(3, kpi_card_ui("Best PR-AUC", sprintf("%.4f", best_pr$`PR-AUC`), best_pr$Model))
-    )
-  })
-
-  output$model_comparison_table_ui <- renderUI({
-    mr <- model_results()
-    if (!isTRUE(mr$valid)) return(NULL)
-    styled_kable(mr$metrics_tbl)
-  })
-
-  output$model_roc_plot <- renderPlotly({
-    mr <- model_results()
-    validate(need(isTRUE(mr$valid), mr$message))
-    roc_all <- purrr::imap_dfr(mr$models, function(m, nm) {
-      m$roc_df %>% mutate(Model = sprintf("%s (AUC=%.3f)", nm, m$roc_auc))
-    })
-    p <- ggplot(roc_all, aes(x = FPR, y = TPR, colour = Model)) +
-      geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "#7f8c8d") +
-      geom_line(linewidth = 1) +
-      labs(title = "ROC Curves (Chronological Test Set)", x = "False Positive Rate", y = "True Positive Rate", colour = NULL) +
-      dark_ggplot_theme()
-    ggplotly(p) %>% layout(legend = list(orientation = "h", y = -0.22)) %>% style_plotly(420)
-  })
-
-  output$model_pr_plot <- renderPlotly({
-    mr <- model_results()
-    validate(need(isTRUE(mr$valid), mr$message))
-    pr_all <- purrr::imap_dfr(mr$models, function(m, nm) {
-      m$pr_df %>% mutate(Model = sprintf("%s (PR-AUC=%.3f)", nm, m$pr_auc))
-    })
-    p <- ggplot(pr_all, aes(x = Recall, y = Precision, colour = Model)) +
-      geom_line(linewidth = 1) +
-      labs(title = "Precision-Recall Curves (Chronological Test Set)", x = "Recall", y = "Precision", colour = NULL) +
-      dark_ggplot_theme()
-    ggplotly(p) %>% layout(legend = list(orientation = "h", y = -0.22)) %>% style_plotly(420)
-  })
-
-  output$model_cm_plot <- renderPlotly({
-    mr <- model_results()
-    validate(need(isTRUE(mr$valid), mr$message))
-    sel <- if (!is.null(input$cm_model_select) && input$cm_model_select %in% names(mr$models)) {
-      input$cm_model_select
-    } else "XGBoost"
-    cm <- mr$models[[sel]]$cm
-    cm_df <- as.data.frame(as.table(cm), stringsAsFactors = FALSE) %>%
-      rename(Actual = Actual, Predicted = Predicted, Count = Freq)
-    p <- ggplot(cm_df, aes(x = Predicted, y = Actual, fill = Count,
-                           text = paste0("Actual: ", Actual, "<br>Predicted: ", Predicted, "<br>Count: ", comma(Count)))) +
-      geom_tile(colour = "#0f0f1a", linewidth = 0.8) +
-      geom_text(aes(label = comma(Count)), colour = "#ffffff", size = 5, fontface = "bold") +
-      scale_fill_gradient(low = "#16213e", high = "#e8b923") +
-      labs(title = paste("Confusion Matrix -", sel), x = "Predicted Class", y = "Actual Class") +
-      dark_ggplot_theme()
-    ggplotly(p, tooltip = "text") %>% style_plotly(380)
-  })
-
-  output$model_imp_plot <- renderPlotly({
-    mr <- model_results()
-    validate(need(isTRUE(mr$valid), mr$message))
-    imp <- mr$rf_imp %>%
-      mutate(Feature = factor(Feature, levels = rev(Feature)),
-             tip = paste0(Feature, "<br>MeanDecreaseGini: ", round(MeanDecreaseGini, 2)))
-    p <- ggplot(imp, aes(x = Feature, y = MeanDecreaseGini, text = tip)) +
-      geom_col(fill = GOLD_AMBER, width = 0.7) +
-      coord_flip() +
-      labs(title = "Top 15 Predictors (Random Forest Importance)", x = NULL, y = "Mean Decrease Gini") +
-      dark_ggplot_theme()
-    ggplotly(p, tooltip = "text") %>% style_plotly(430)
-  })
-
   # ── INSIGHTS & CONCLUSIONS UI (100% Dynamic) ────────────────────────────────
   render_insights_ui <- function(df, ins) {
     make_finding_cards <- function(items) {
@@ -1842,10 +1683,10 @@ server <- function(input, output, session) {
       })
     }
 
-    models <- list(
-      c("Logistic Regression",     "Interpretable linear baseline trained chronologically on binary cues and headline text terms."),
-      c("Random Forest",           "Bagged ensemble capturing non-linear interactions and providing Gini feature importance."),
-      c("XGBoost",                 "Gradient boosted trees evaluated on out-of-sample chronological ROC-AUC and Macro F1.")
+    future_work <- list(
+      c("Logistic Regression",     "Interpretable baseline using binary flags and sentiment polarity."),
+      c("Random Forest / XGBoost", "Non-linear interaction capture and feature importance scoring."),
+      c("LSTM / FinBERT",          "Sequence and transformer-based headline text modelling benchmarks.")
     )
 
     tagList(
@@ -1896,8 +1737,8 @@ server <- function(input, output, session) {
             ),
             column(
               6,
-              h4("Evaluated Chronological Models"),
-              lapply(models, function(m) {
+              h4("Future Work"),
+              lapply(future_work, function(m) {
                 div(
                   style = "background:#1a1a2e;border:1px solid #2c3e50;border-radius:8px;padding:0.9rem 1rem;margin:0.5rem 0;",
                   tags$strong(style = paste0("color:", GOLD_AMBER, ";font-size:1.05rem;"), m[1]),
@@ -1954,8 +1795,7 @@ server <- function(input, output, session) {
           val_report   = rv$bundle$report,
           active_df    = active_df(),
           market_stats = market_stats_all(),
-          insights     = dynamic_insights(),
-          model_res    = model_results()
+          insights     = dynamic_insights()
         ),
         envir = new.env(parent = globalenv()),
         quiet = TRUE
@@ -1975,9 +1815,7 @@ server <- function(input, output, session) {
         tags$p("Daily COMEX Gold Futures OHLCV closing prices (2000-08-30 to 2026-11-30) bundled at data/gold_prices_historical.csv. Headlines published on weekends or market holidays are forward-matched to the next trading close within 5 calendar days to compute Same-Day, 1-Day, 3-Day, and 7-Day returns."),
         h4("3. Data Validation Pipeline"),
         tags$p("Every loaded or uploaded CSV undergoes required-column verification, flexible date parsing with malformed-date removal reporting, sentiment label validation, duplicate headline detection, missing-value auditing, and zero-variance column filtering prior to correlation analysis."),
-        h4("4. Chronological ML & Leakage Prevention"),
-        tags$p("All predictive models (Logistic Regression, Random Forest, XGBoost) are trained strictly on the earliest 80% of records by Date and evaluated on the most recent 20%. Text unigram vocabularies and zero-variance filters are computed exclusively on the training partition to prevent future-data leakage."),
-        h4("5. Statistical Testing"),
+        h4("4. Statistical Testing"),
         tags$p("Differences between positive and negative headline market returns are evaluated using Welch two-sample t-tests and non-parametric Wilcoxon rank-sum tests across Same-Day, 1-Day, 3-Day, and 7-Day horizons.")
       )
     )

@@ -32,8 +32,7 @@ Visu/
 ├── R/
 │   ├── data_validation.R           # Schema, date, sentiment, duplicate & correlation validation
 │   ├── gold_market_analysis.R      # Historical GC=F return matching & statistical tests
-│   ├── insights_generator.R        # Dynamic insights, CSV findings, and dynamic plot notes
-│   └── modeling.R                  # Chronological 80/20 Logistic Regression, RF, XGBoost
+│   └── insights_generator.R        # Dynamic insights, CSV findings, and dynamic plot notes
 ├── report_template.Rmd             # Parameterised R Markdown PDF report template
 ├── requirements.txt                # Python dependencies
 ├── README.md                       # Project documentation
@@ -82,7 +81,7 @@ Install the required R packages:
 install.packages(c(
   "shiny", "tidyverse", "ggplot2", "scales", "gridExtra",
   "corrplot", "GGally", "plotly", "rmarkdown", "knitr", "kableExtra",
-  "DT", "lubridate", "randomForest", "xgboost", "pROC", "PRROC", "htmlwidgets"
+  "DT", "lubridate", "htmlwidgets"
 ))
 ```
 

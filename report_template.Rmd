@@ -13,7 +13,6 @@ params:
   active_df: NULL
   market_stats: NULL
   insights: NULL
-  model_res: NULL
 ---
 
 ```{r setup, include=FALSE}
@@ -22,6 +21,10 @@ library(knitr)
 library(kableExtra)
 library(dplyr)
 library(scales)
+
+ascii_clean <- function(df) {
+  df %>% mutate(across(where(is.character), ~ gsub("\u2014", "--", gsub("\u2212", "-", .x))))
+}
 ```
 
 # Dataset & Validation Summary
@@ -56,7 +59,7 @@ if (!is.null(params$active_df) && nrow(params$active_df) > 0) {
 
 ```{r corr-table}
 if (!is.null(params$insights$corr_tbl)) {
-  kable(params$insights$corr_tbl, booktabs = TRUE,
+  kable(ascii_clean(params$insights$corr_tbl), booktabs = TRUE,
         caption = "Pairwise Binary Indicator Correlations") %>%
     kable_styling(latex_options = c("hold_position", "striped"))
 }
@@ -64,7 +67,7 @@ if (!is.null(params$insights$corr_tbl)) {
 
 # Actual Gold Price Movement Analysis
 
-```{r market-validity}
+```{r market-validity, results='asis'}
 if (!is.null(params$market_stats)) {
   cat(sprintf("Matched %s of %s headlines with historical daily COMEX Gold Futures (GC=F) trading days.\n\n",
               comma(params$market_stats$matched_count), comma(params$market_stats$total_count)))
@@ -79,7 +82,7 @@ if (!is.null(params$market_stats)) {
 ```{r market-returns}
 if (!is.null(params$market_stats)) {
   kable(params$market_stats$by_sentiment, booktabs = TRUE,
-        caption = "Realised Gold Returns (%) by Headline Sentiment") %>%
+        caption = "Realised Gold Returns (Percent) by Headline Sentiment") %>%
     kable_styling(latex_options = c("hold_position", "striped"))
 }
 ```
@@ -92,27 +95,11 @@ if (!is.null(params$market_stats)) {
 }
 ```
 
-# Chronological Model Performance & Evaluation
-
-```{r model-perf}
-if (!is.null(params$model_res) && isTRUE(params$model_res$valid)) {
-  cat(sprintf("**Target:** %s  \n**Chronological Split:** Train %s (%s) | Test %s (%s)\n\n",
-              params$model_res$target_desc,
-              comma(params$model_res$n_train), params$model_res$train_range,
-              comma(params$model_res$n_test), params$model_res$test_range))
-  kable(params$model_res$metrics_tbl, booktabs = TRUE,
-        caption = "Out-of-Sample Chronological Test Performance") %>%
-    kable_styling(latex_options = c("hold_position", "striped"))
-} else {
-  cat("Model evaluation results were not available for this dataset.")
-}
-```
-
 # Dynamic Analytical Findings
 
 ```{r findings-export}
 if (!is.null(params$insights$export_df)) {
-  kable(params$insights$export_df, booktabs = TRUE,
+  kable(ascii_clean(params$insights$export_df), booktabs = TRUE,
         caption = "Summary of Dynamically Computed Findings") %>%
     kable_styling(latex_options = c("hold_position", "striped")) %>%
     column_spec(2, width = "7cm") %>%
