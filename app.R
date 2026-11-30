@@ -93,7 +93,7 @@ dark_ggplot_theme <- function(base_size = 13) {
   theme_minimal(base_size = base_size) +
     theme(
       text              = element_text(family = "sans", colour = "#ecf0f1"),
-      plot.title        = element_text(colour = "#ecf0f1", face = "bold", size = 15, margin = margin(b = 14)),
+      plot.title        = element_text(colour = "#ecf0f1", face = "bold", size = 15, margin = ggplot2::margin(b = 14)),
       axis.title        = element_text(colour = "#ecf0f1", face = "bold", size = 12.5),
       axis.text         = element_text(colour = "#aab4be", size = 11.5),
       panel.background  = element_rect(fill = "transparent", colour = NA),
