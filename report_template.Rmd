@@ -1,0 +1,121 @@
+---
+title: "Gold Market Sentiment Analysis - Complete Analytical Report"
+date: "`r format(Sys.time(), '%B %d, %Y')`"
+output:
+  pdf_document:
+    toc: true
+    number_sections: true
+    latex_engine: pdflatex
+geometry: "margin=0.85in"
+fontsize: 10pt
+params:
+  val_report: NULL
+  active_df: NULL
+  market_stats: NULL
+  insights: NULL
+  model_res: NULL
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+library(knitr)
+library(kableExtra)
+library(dplyr)
+library(scales)
+```
+
+# Dataset & Validation Summary
+
+- **Dataset Source:** `r params$val_report$source_name`
+- **Raw Records:** `r comma(params$val_report$raw_rows)`
+- **Valid Records After Cleaning:** `r comma(params$val_report$clean_rows)`
+- **Records Removed (Invalid Dates):** `r comma(params$val_report$invalid_date_count)`
+- **Records Removed (Invalid Sentiments):** `r comma(params$val_report$invalid_sent_count)`
+- **Duplicate (Date + Headline) Records:** `r comma(params$val_report$dup_date_news)`
+- **Duplicate Headline Texts:** `r comma(params$val_report$dup_news_only)`
+
+```{r missing-table}
+if (!is.null(params$val_report$raw_missing_tbl)) {
+  kable(params$val_report$raw_missing_tbl, booktabs = TRUE,
+        caption = "Missing Value Audit (Raw Input)") %>%
+    kable_styling(latex_options = c("hold_position", "striped"))
+}
+```
+
+# Corpus Distributions & Correlations
+
+```{r sent-dist}
+if (!is.null(params$active_df) && nrow(params$active_df) > 0) {
+  sent_tbl <- params$active_df %>%
+    count(Sentiment, name = "Count") %>%
+    mutate(`Share (%)` = round(Count / sum(Count) * 100, 2))
+  kable(sent_tbl, booktabs = TRUE, caption = "Sentiment Distribution") %>%
+    kable_styling(latex_options = c("hold_position", "striped"))
+}
+```
+
+```{r corr-table}
+if (!is.null(params$insights$corr_tbl)) {
+  kable(params$insights$corr_tbl, booktabs = TRUE,
+        caption = "Pairwise Binary Indicator Correlations") %>%
+    kable_styling(latex_options = c("hold_position", "striped"))
+}
+```
+
+# Actual Gold Price Movement Analysis
+
+```{r market-validity}
+if (!is.null(params$market_stats)) {
+  cat(sprintf("Matched %s of %s headlines with historical daily COMEX Gold Futures (GC=F) trading days.\n\n",
+              comma(params$market_stats$matched_count), comma(params$market_stats$total_count)))
+  kable(params$market_stats$validity_tbl, booktabs = TRUE,
+        caption = "Headline Annotation Alignment vs. Realised Gold Price Direction") %>%
+    kable_styling(latex_options = c("hold_position", "striped"))
+} else {
+  cat("Historical gold price data could not be matched for the active dataset.")
+}
+```
+
+```{r market-returns}
+if (!is.null(params$market_stats)) {
+  kable(params$market_stats$by_sentiment, booktabs = TRUE,
+        caption = "Realised Gold Returns (%) by Headline Sentiment") %>%
+    kable_styling(latex_options = c("hold_position", "striped"))
+}
+```
+
+```{r market-sig}
+if (!is.null(params$market_stats)) {
+  kable(params$market_stats$sig_tests, booktabs = TRUE,
+        caption = "Statistical Significance Tests: Positive vs. Negative Headline Returns") %>%
+    kable_styling(latex_options = c("hold_position", "striped"))
+}
+```
+
+# Chronological Model Performance & Evaluation
+
+```{r model-perf}
+if (!is.null(params$model_res) && isTRUE(params$model_res$valid)) {
+  cat(sprintf("**Target:** %s  \n**Chronological Split:** Train %s (%s) | Test %s (%s)\n\n",
+              params$model_res$target_desc,
+              comma(params$model_res$n_train), params$model_res$train_range,
+              comma(params$model_res$n_test), params$model_res$test_range))
+  kable(params$model_res$metrics_tbl, booktabs = TRUE,
+        caption = "Out-of-Sample Chronological Test Performance") %>%
+    kable_styling(latex_options = c("hold_position", "striped"))
+} else {
+  cat("Model evaluation results were not available for this dataset.")
+}
+```
+
+# Dynamic Analytical Findings
+
+```{r findings-export}
+if (!is.null(params$insights$export_df)) {
+  kable(params$insights$export_df, booktabs = TRUE,
+        caption = "Summary of Dynamically Computed Findings") %>%
+    kable_styling(latex_options = c("hold_position", "striped")) %>%
+    column_spec(2, width = "7cm") %>%
+    column_spec(3, width = "5cm")
+}
+```

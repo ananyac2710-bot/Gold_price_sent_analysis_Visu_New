@@ -28,14 +28,21 @@ This project investigates whether **headline semantics** — sentiment polarity,
 ```
 Visu/
 ├── app.py                          # Main Streamlit application (Python)
-├── app.R                           # Equivalent Shiny application (R)
+├── app.R                           # Main Shiny application (R)
+├── R/
+│   ├── data_validation.R           # Schema, date, sentiment, duplicate & correlation validation
+│   ├── gold_market_analysis.R      # Historical GC=F return matching & statistical tests
+│   ├── insights_generator.R        # Dynamic insights, CSV findings, and dynamic plot notes
+│   └── modeling.R                  # Chronological 80/20 Logistic Regression, RF, XGBoost
+├── report_template.Rmd             # Parameterised R Markdown PDF report template
 ├── requirements.txt                # Python dependencies
 ├── README.md                       # Project documentation
 ├── .gitignore                      # Git exclusions
 ├── .streamlit/
 │   └── config.toml                 # Streamlit theme configuration
 ├── data/
-│   └── gold-dataset-sinha-khandait.csv   # Dataset (10,570 headlines)
+│   ├── gold-dataset-sinha-khandait.csv   # News corpus (10,570 raw / 10,405 valid-date rows)
+│   └── gold_prices_historical.csv        # Historical COMEX Gold (GC=F) daily prices (2000-2026)
 ├── gold_eda_plots.R                # R script that generated static EDA figures
 ├── gold_proposal.tex               # LaTeX project proposal
 ├── gold_proposal_pdf.Rmd           # R Markdown version of the proposal
@@ -74,7 +81,8 @@ Install the required R packages:
 ```r
 install.packages(c(
   "shiny", "tidyverse", "ggplot2", "scales", "gridExtra",
-  "corrplot", "GGally", "plotly", "rmarkdown", "knitr", "kableExtra", "DT", "lubridate"
+  "corrplot", "GGally", "plotly", "rmarkdown", "knitr", "kableExtra",
+  "DT", "lubridate", "randomForest", "xgboost", "pROC", "PRROC", "htmlwidgets"
 ))
 ```
 
