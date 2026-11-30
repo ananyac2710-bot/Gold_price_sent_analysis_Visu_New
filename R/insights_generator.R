@@ -104,7 +104,7 @@ generate_dynamic_insights <- function(df, market_stats = NULL) {
     c(
       "Sentiment Class Distribution",
       sprintf(
-        "Across <span class='hl-gold'>%s</span> valid headlines (<span class='hl-blue'>%d–%d</span>), <span class='hl-gold'>%s</span> is the largest class (<span class='hl-gold'>%.1f%%</span>), while <span class='hl-pos'>positive (%.1f%%)</span>, <span class='hl-neg'>negative (%.1f%%)</span>, 'none' (<span class='hl-blue'>%.1f%%</span>), and <span class='hl-amber'>neutral (%.1f%%)</span> show clear class imbalance (rarest: <span class='hl-amber'>%s</span>).",
+        "Across <strong>%s</strong> valid headlines (<strong>%d–%d</strong>), <strong>%s</strong> is the largest class (<strong>%.1f%%</strong>), while <strong>positive (%.1f%%)</strong>, <strong>negative (%.1f%%)</strong>, 'none' (<strong>%.1f%%</strong>), and <strong>neutral (%.1f%%)</strong> show clear class imbalance (rarest: <strong>%s</strong>).",
         scales::comma(n_tot), yr_min, yr_max,
         as.character(dom_row$Sentiment), dom_row$pct,
         pos_pct, neg_pct, none_pct, neu_pct, as.character(rare_row$Sentiment)
@@ -113,7 +113,7 @@ generate_dynamic_insights <- function(df, market_stats = NULL) {
     c(
       "Information Time-Horizon Prevalence",
       sprintf(
-        "<span class='hl-blue'>Past Information</span> appears in <span class='hl-gold'>%.1f%%</span> of headlines, making it nearly ubiquitous, whereas <span class='hl-amber'>Future Information</span> appears in only <span class='hl-gold'>%.1f%%</span> (%s headlines) and warrants dedicated treatment.",
+        "<strong>Past Information</strong> appears in <strong>%.1f%%</strong> of headlines, making it nearly ubiquitous, whereas <strong>Future Information</strong> appears in only <strong>%.1f%%</strong> (%s headlines) and warrants dedicated treatment.",
         past_pct, future_pct, scales::comma(nrow(fut_sub))
       )
     ),
@@ -121,7 +121,7 @@ generate_dynamic_insights <- function(df, market_stats = NULL) {
       "Future Information Polarity Skew",
       if (!is.na(fut_pos_pct)) {
         sprintf(
-          "Among the <span class='hl-gold'>%s</span> Future Information headlines, <span class='hl-pos'>%.1f%%</span> carry positive sentiment and <span class='hl-pos'>%.1f%%</span> carry a Price Up annotation.",
+          "Among the <strong>%s</strong> Future Information headlines, <strong>%.1f%%</strong> carry positive sentiment and <strong>%.1f%%</strong> carry a Price Up annotation.",
           scales::comma(nrow(fut_sub)), fut_pos_pct, fut_up_pct
         )
       } else {
@@ -131,7 +131,7 @@ generate_dynamic_insights <- function(df, market_stats = NULL) {
     c(
       "Temporal Volume Concentration",
       sprintf(
-        "Headline volume peaks in <span class='hl-gold'>%d</span> (<span class='hl-gold'>%s</span> headlines). The top 3 years (%s) account for <span class='hl-gold'>%.1f%%</span> of all records, making chronological train/test splitting essential.",
+        "Headline volume peaks in <strong>%d</strong> (<strong>%s</strong> headlines). The top 3 years (%s) account for <strong>%.1f%%</strong> of all records, making chronological train/test splitting essential.",
         peak_yr, scales::comma(peak_n), paste(sort(top3_yrs), collapse = ", "), top3_share
       )
     )
@@ -142,7 +142,7 @@ generate_dynamic_insights <- function(df, market_stats = NULL) {
     c(
       "Headline Annotation Alignment (Not Market Accuracy)",
       sprintf(
-        "Within the headline corpus, <span class='hl-pos'>positive</span> headlines carry Price Up in <span class='hl-gold'>%s</span> of cases (<span class='hl-gold'>%s</span> of positive directional cues) and <span class='hl-neg'>negative</span> headlines carry Price Down in <span class='hl-gold'>%s</span> of cases (<span class='hl-gold'>%s</span> of negative directional cues). Note: this measures internal text-annotation consistency, not realized market returns.",
+        "Within the headline corpus, <strong>positive</strong> headlines carry Price Up in <strong>%s</strong> of cases (<strong>%s</strong> of positive directional cues) and <strong>negative</strong> headlines carry Price Down in <strong>%s</strong> of cases (<strong>%s</strong> of negative directional cues). Note: this measures internal text-annotation consistency, not realized market returns.",
         ifelse(is.na(pos_up_rate), "N/A", sprintf("%.1f%%", pos_up_rate)),
         ifelse(is.na(pos_dir_up_share), "N/A", sprintf("%.1f%%", pos_dir_up_share)),
         ifelse(is.na(neg_dn_rate), "N/A", sprintf("%.1f%%", neg_dn_rate)),
@@ -153,7 +153,7 @@ generate_dynamic_insights <- function(df, market_stats = NULL) {
       sprintf("Temporal Regime Shift Around %d", cutoff_yr),
       if (!is.na(pre_pos) && !is.na(post_neg)) {
         sprintf(
-          "Up to <span class='hl-blue'>%d</span>, positive sentiment averaged <span class='hl-pos'>%.1f%%</span> vs. <span class='hl-neg'>%.1f%%</span> negative; after <span class='hl-gold'>%d</span>, shares shifted to <span class='hl-pos'>%.1f%%</span> positive vs. <span class='hl-neg'>%.1f%%</span> negative — confirming temporal non-stationarity.",
+          "Up to <strong>%d</strong>, positive sentiment averaged <strong>%.1f%%</strong> vs. <strong>%.1f%%</strong> negative; after <strong>%d</strong>, shares shifted to <strong>%.1f%%</strong> positive vs. <strong>%.1f%%</strong> negative — confirming temporal non-stationarity.",
           cutoff_yr, pre_pos, pre_neg, cutoff_yr, post_pos, post_neg
         )
       } else {
@@ -163,7 +163,7 @@ generate_dynamic_insights <- function(df, market_stats = NULL) {
     c(
       "Asset Comparison Framing",
       sprintf(
-        "<span class='hl-gold'>Asset Comparison</span> appears in <span class='hl-gold'>%.1f%%</span> of all headlines (<span class='hl-amber'>%s</span> in neutral/none vs. <span class='hl-blue'>%s</span> in positive/negative), indicating whether comparative framing dilutes directional clarity.",
+        "<strong>Asset Comparison</strong> appears in <strong>%.1f%%</strong> of all headlines (<strong>%s</strong> in neutral/none vs. <strong>%s</strong> in positive/negative), indicating whether comparative framing dilutes directional clarity.",
         ac_overall,
         ifelse(is.na(ac_neu_rate), "N/A", sprintf("%.1f%%", ac_neu_rate)),
         ifelse(is.na(ac_dir_rate), "N/A", sprintf("%.1f%%", ac_dir_rate))
@@ -181,7 +181,7 @@ generate_dynamic_insights <- function(df, market_stats = NULL) {
     biv_findings[[4]] <- c(
       "Observed Market Returns: Same-Day vs. Next-Day",
       sprintf(
-        "Joined against <span class='hl-gold'>%s</span> historical trading days, positive vs. negative headlines differ by <span class='hl-gold'>%s</span> on the <span class='hl-blue'>same day</span> (t p = <span class='hl-gold'>%s</span>), whereas the <span class='hl-amber'>1-day forward</span> spread is <span class='hl-gold'>%s</span> (t p = <span class='hl-gold'>%s</span>; next-day directional accuracy: <span class='hl-gold'>%s</span>).",
+        "Joined against <strong>%s</strong> historical trading days, positive vs. negative headlines differ by <strong>%s</strong> on the <strong>same day</strong> (t p = <strong>%s</strong>), whereas the <strong>1-day forward</strong> spread is <strong>%s</strong> (t p = <strong>%s</strong>; next-day directional accuracy: <strong>%s</strong>).",
         scales::comma(market_stats$matched_count),
         fmt_pp(sd_row$`Diff (pp)`), fmt_pv(sd_row$`t p-value`),
         fmt_pp(nd_row$`Diff (pp)`), fmt_pv(nd_row$`t p-value`),
@@ -195,7 +195,7 @@ generate_dynamic_insights <- function(df, market_stats = NULL) {
     c(
       "Temporal Framing Exclusivity (Past vs. Future)",
       sprintf(
-        "In the active dataset, Past Information and Future Information exhibit Pearson <span class='hl-gold'>r = %s</span>%s.",
+        "In the active dataset, Past Information and Future Information exhibit Pearson <strong>r = %s</strong>%s.",
         fmt_r(r_pf),
         if (!is.na(r_pf) && r_pf <= -0.9) " — confirming near-complete mutual exclusivity" else ""
       )
@@ -203,7 +203,7 @@ generate_dynamic_insights <- function(df, market_stats = NULL) {
     c(
       "Directional Flag Exclusivity (Up vs. Down)",
       sprintf(
-        "Price Up and Price Down show Pearson <span class='hl-gold'>r = %s</span>%s.",
+        "Price Up and Price Down show Pearson <strong>r = %s</strong>%s.",
         fmt_r(r_ud),
         if (!is.na(r_ud) && r_ud <= -0.4) " — confirming strong directional separation across headlines" else ""
       )
@@ -212,7 +212,7 @@ generate_dynamic_insights <- function(df, market_stats = NULL) {
       "Future Information × Sentiment × Direction Interaction",
       if (!is.na(fut_pos_pct)) {
         sprintf(
-          "Even though Future Information appears in only <span class='hl-gold'>%.1f%%</span> of headlines, <span class='hl-pos'>%.1f%%</span> of those records are positive and <span class='hl-pos'>%.1f%%</span> carry Price Up cues.",
+          "Even though Future Information appears in only <strong>%.1f%%</strong> of headlines, <strong>%.1f%%</strong> of those records are positive and <strong>%.1f%%</strong> carry Price Up cues.",
           future_pct, fut_pos_pct, fut_up_pct
         )
       } else {
@@ -352,17 +352,17 @@ generate_dynamic_plot_notes <- function(df) {
   # Fig 1
   sc <- df %>% count(Sentiment, name = "n") %>% mutate(pct = n / sum(n) * 100) %>% arrange(desc(n))
   fig1_parts <- paste(
-    sprintf("<span class='hl-gold'>%s: %.1f%%</span> (%s)", as.character(sc$Sentiment), sc$pct, scales::comma(sc$n)),
+    sprintf("<strong>%s: %.1f%%</strong> (%s)", as.character(sc$Sentiment), sc$pct, scales::comma(sc$n)),
     collapse = ", "
   )
-  fig1_note <- sprintf("Across <span class='hl-gold'>%s</span> filtered headlines: %s.", scales::comma(n_tot), fig1_parts)
+  fig1_note <- sprintf("Across <strong>%s</strong> filtered headlines: %s.", scales::comma(n_tot), fig1_parts)
 
   # Fig 2
   ann <- df %>% count(Year, name = "n") %>% arrange(Year)
   pk <- ann %>% arrange(desc(n)) %>% dplyr::slice(1)
   lo <- ann %>% arrange(n) %>% dplyr::slice(1)
   fig2_note <- sprintf(
-    "From <span class='hl-blue'>%d to %d</span>, annual volume peaks in <span class='hl-gold'>%d (%s headlines)</span> and is lowest in <span class='hl-blue'>%d (%s)</span>.",
+    "From <strong>%d to %d</strong>, annual volume peaks in <strong>%d (%s headlines)</strong> and is lowest in <strong>%d (%s)</strong>.",
     yr_min, yr_max, pk$Year[1], scales::comma(pk$n[1]), lo$Year[1], scales::comma(lo$n[1])
   )
 
@@ -372,23 +372,16 @@ generate_dynamic_plot_notes <- function(df) {
   up_r   <- mean(df$Price_Up == 1, na.rm = TRUE) * 100
   dn_r   <- mean(df$Price_Down == 1, na.rm = TRUE) * 100
   fig3_note <- sprintf(
-    "In this selection, <span class='hl-blue'>Past Info</span> appears in <span class='hl-gold'>%.1f%%</span> and <span class='hl-amber'>Future Info</span> in <span class='hl-amber'>%.1f%%</span>; <span class='hl-pos'>Price Up</span> is flagged in <span class='hl-pos'>%.1f%%</span> vs. <span class='hl-neg'>Price Down %.1f%%</span>.",
+    "In this selection, <strong>Past Info</strong> appears in <strong>%.1f%%</strong> and <strong>Future Info</strong> in <strong>%.1f%%</strong>; <strong>Price Up</strong> is flagged in <strong>%.1f%%</strong> vs. <strong>Price Down %.1f%%</strong>.",
     past_r, fut_r, up_r, dn_r
   )
 
   # Fig 4
-  mo <- df %>%
-    count(Year, Month_Name, name = "n") %>%
-    group_by(Year) %>%
-    mutate(ann_pct = n / sum(n) * 100) %>%
-    ungroup() %>%
-    group_by(Month_Name) %>%
-    summarise(mean_pct = mean(ann_pct, na.rm = TRUE), total_n = sum(n), .groups = "drop") %>%
-    arrange(desc(mean_pct))
+  mo <- df %>% count(Month_Name, name = "n") %>% arrange(desc(n))
   fig4_note <- sprintf(
-    "Controlling for annual volume, the highest mean annual share is <span class='hl-gold'>%s (%.2f%%/yr</span>, %s total) and lowest is <span class='hl-blue'>%s (%.2f%%/yr</span>, %s total).",
-    as.character(mo$Month_Name[1]), mo$mean_pct[1], scales::comma(mo$total_n[1]),
-    as.character(mo$Month_Name[nrow(mo)]), mo$mean_pct[nrow(mo)], scales::comma(mo$total_n[nrow(mo)])
+    "Across selected years, the highest monthly volume is <strong>%s (%s)</strong> and lowest is <strong>%s (%s)</strong>.",
+    as.character(mo$Month_Name[1]), scales::comma(mo$n[1]),
+    as.character(mo$Month_Name[nrow(mo)]), scales::comma(mo$n[nrow(mo)])
   )
 
   # Fig 5
@@ -402,7 +395,7 @@ generate_dynamic_plot_notes <- function(df) {
     p_up <- if (nrow(pos_sub) > 0) sprintf("%.1f%%", mean(pos_sub$Dir == "Price_Up") * 100) else "N/A"
     n_dn <- if (nrow(neg_sub) > 0) sprintf("%.1f%%", mean(neg_sub$Dir == "Price_Down") * 100) else "N/A"
     fig5_note <- sprintf(
-      "Within directional flags (<span class='hl-gold'>%s</span> total cues), <span class='hl-pos'>positive</span> cues are Up in <span class='hl-pos'>%s</span> and <span class='hl-neg'>negative</span> cues are Down in <span class='hl-neg'>%s</span> of annotations.",
+      "Within directional flags (<strong>%s</strong> total cues), <strong>positive</strong> cues are Up in <strong>%s</strong> and <strong>negative</strong> cues are Down in <strong>%s</strong> of annotations.",
       scales::comma(nrow(dir_sub)), p_up, n_dn
     )
   } else {
@@ -414,16 +407,16 @@ generate_dynamic_plot_notes <- function(df) {
   sy_pos <- sy %>% filter(as.character(Sentiment) == "positive")
   sy_neg <- sy %>% filter(as.character(Sentiment) == "negative")
   fig6_note <- sprintf(
-    "Annual sentiment share across <span class='hl-blue'>%d–%d</span>: %s %s.",
+    "Annual sentiment share across <strong>%d–%d</strong>: %s %s.",
     yr_min, yr_max,
-    if (nrow(sy_pos) > 0) sprintf("<span class='hl-pos'>positive ranges %.1f%%–%.1f%%</span>", min(sy_pos$prop), max(sy_pos$prop)) else "positive not selected",
-    if (nrow(sy_neg) > 0) sprintf("and <span class='hl-neg'>negative ranges %.1f%%–%.1f%%</span>", min(sy_neg$prop), max(sy_neg$prop)) else "and negative not selected"
+    if (nrow(sy_pos) > 0) sprintf("<strong>positive ranges %.1f%%–%.1f%%</strong>", min(sy_pos$prop), max(sy_pos$prop)) else "positive not selected",
+    if (nrow(sy_neg) > 0) sprintf("and <strong>negative ranges %.1f%%–%.1f%%</strong>", min(sy_neg$prop), max(sy_neg$prop)) else "and negative not selected"
   )
 
   # Fig 7
   ac_by <- df %>% group_by(Sentiment) %>% summarise(r = mean(Asset_Comparison, na.rm = TRUE) * 100, .groups = "drop") %>% arrange(desc(r))
   fig7_note <- sprintf(
-    "Overall Asset Comparison rate is <span class='hl-gold'>%.1f%%</span>; highest in <span class='hl-gold'>%s (%.1f%%)</span> and lowest in <span class='hl-blue'>%s (%.1f%%)</span>.",
+    "Overall Asset Comparison rate is <strong>%.1f%%</strong>; highest in <strong>%s (%.1f%%)</strong> and lowest in <strong>%s (%.1f%%)</strong>.",
     mean(df$Asset_Comparison == 1, na.rm = TRUE) * 100,
     as.character(ac_by$Sentiment[1]), ac_by$r[1],
     as.character(ac_by$Sentiment[nrow(ac_by)]), ac_by$r[nrow(ac_by)]
@@ -434,7 +427,7 @@ generate_dynamic_plot_notes <- function(df) {
   pk_up_yr <- dy$Year[which.max(dy$up)]
   pk_dn_yr <- dy$Year[which.max(dy$dn)]
   fig8_note <- sprintf(
-    "Filtered annual cue rates: <span class='hl-pos'>Price Up</span> peaks in <span class='hl-pos'>%d (%.1f%%)</span>, while <span class='hl-neg'>Price Down</span> peaks in <span class='hl-neg'>%d (%.1f%%)</span>.",
+    "Filtered annual cue rates: <strong>Price Up</strong> peaks in <strong>%d (%.1f%%)</strong>, while <strong>Price Down</strong> peaks in <strong>%d (%.1f%%)</strong>.",
     pk_up_yr, max(dy$up), pk_dn_yr, max(dy$dn)
   )
 
@@ -442,7 +435,7 @@ generate_dynamic_plot_notes <- function(df) {
   r_pf <- safe_pair_cor(df, "Past_Info", "Future_Info")
   r_ud <- safe_pair_cor(df, "Price_Up", "Price_Down")
   fig9_note <- sprintf(
-    "Filtered correlations: <span class='hl-blue'>Past vs. Future Info</span> <span class='hl-gold'>r = %s</span>; <span class='hl-pos'>Price Up</span> vs. <span class='hl-neg'>Price Down</span> <span class='hl-gold'>r = %s</span> (constant columns excluded automatically).",
+    "Filtered correlations: <strong>Past vs. Future Info</strong> <strong>r = %s</strong>; <strong>Price Up</strong> vs. <strong>Price Down</strong> <strong>r = %s</strong> (constant columns excluded automatically).",
     fmt_r(r_pf), fmt_r(r_ud)
   )
 
@@ -451,7 +444,7 @@ generate_dynamic_plot_notes <- function(df) {
   if (nrow(fut_sel) > 0) {
     fut_pos_s <- mean(as.character(fut_sel$Sentiment) == "positive", na.rm = TRUE) * 100
     fig10_note <- sprintf(
-      "Among <span class='hl-amber'>%s</span> Future Information headlines in this filter, <span class='hl-pos'>%.1f%%</span> belong to positive sentiment.",
+      "Among <strong>%s</strong> Future Information headlines in this filter, <strong>%.1f%%</strong> belong to positive sentiment.",
       scales::comma(nrow(fut_sel)), fut_pos_s
     )
   } else {
@@ -460,14 +453,14 @@ generate_dynamic_plot_notes <- function(df) {
 
   # Fig 11
   fig11_note <- sprintf(
-    "Stacked annual counts (<span class='hl-gold'>%s</span> total headlines across <span class='hl-blue'>%d–%d</span>), peaking in <span class='hl-gold'>%d (%s)</span>.",
+    "Stacked annual counts (<strong>%s</strong> total headlines across <strong>%d–%d</strong>), peaking in <strong>%d (%s)</strong>.",
     scales::comma(n_tot), yr_min, yr_max, pk$Year[1], scales::comma(pk$n[1])
   )
 
   # Fig 12
   hm <- df %>% count(Sentiment, Month_Name, name = "n") %>% group_by(Sentiment) %>% mutate(prop = n / sum(n) * 100) %>% ungroup() %>% arrange(desc(prop))
   fig12_note <- sprintf(
-    "Row-normalised monthly distribution across <span class='hl-gold'>%d</span> selected sentiment class(es); highest single cell is <span class='hl-gold'>%s in %s (%.1f%%)</span>.",
+    "Row-normalised monthly distribution across <strong>%d</strong> selected sentiment class(es); highest single cell is <strong>%s in %s (%.1f%%)</strong>.",
     n_distinct(df$Sentiment), as.character(hm$Sentiment[1]), as.character(hm$Month_Name[1]), hm$prop[1]
   )
 

@@ -421,12 +421,6 @@ body {
   color: #ecf0f1;
 }
 
-/* Priority text & number highlights */
-.hl-gold  { color: #e8b923; font-weight: 700; }
-.hl-pos   { color: #2ecc71; font-weight: 700; }
-.hl-neg   { color: #e74c3c; font-weight: 700; }
-.hl-amber { color: #f39c12; font-weight: 700; }
-.hl-blue  { color: #5dade2; font-weight: 700; }
 
 /* Tabs */
 .nav-tabs {
@@ -715,7 +709,7 @@ server <- function(input, output, session) {
     if (!is.null(b$data) && !is.null(b$report)) {
       div(
         style = "font-size:0.82rem;color:#aab4be;margin-top:0.2rem;",
-        HTML(sprintf("Active: <span class='hl-gold'>%s</span><br/>Valid rows: <span class='hl-pos'>%s</span> / %s",
+        HTML(sprintf("Active: <strong>%s</strong><br/>Valid rows: <strong>%s</strong> / %s",
                      htmltools::htmlEscape(b$report$source_name),
                      comma(b$report$clean_rows), comma(b$report$raw_rows)))
       )
@@ -937,9 +931,9 @@ server <- function(input, output, session) {
           div(
             class = "overview-card",
             h4("Objective"),
-            tags$p(HTML(sprintf("Investigate whether <em>headline semantics</em> — sentiment polarity, information time-horizon, and comparative asset framing — explain contemporaneous moves and relate to future <span class='hl-gold'>gold price direction</span> across <span class='hl-gold'>%s</span> validated headlines.", total_n))),
+            tags$p(HTML(sprintf("Investigate whether <em>headline semantics</em> — sentiment polarity, information time-horizon, and comparative asset framing — explain contemporaneous moves and relate to future <strong>gold price direction</strong> across <strong>%s</strong> validated headlines.", total_n))),
             h4("Problem Statement"),
-            tags$p(HTML("Headline annotation alignment measures internal label consistency, not future trading performance. This dashboard pairs the annotated news corpus with <span class='hl-gold'>real historical COMEX gold prices</span> to test same-day vs. multi-day forward returns with <span class='hl-blue'>statistical significance</span>.")),
+            tags$p(HTML("Headline annotation alignment measures internal label consistency, not future trading performance. This dashboard pairs the annotated news corpus with <strong>real historical COMEX gold prices</strong> to test same-day vs. multi-day forward returns with <strong>statistical significance</strong>.")),
             h4("Methodology"),
             styled_kable(methodology_tbl)
           )
@@ -950,19 +944,19 @@ server <- function(input, output, session) {
             class = "overview-card",
             h4("Dataset Highlights"),
             tags$ul(
-              tags$li(HTML(sprintf("<span class='hl-gold'>%s</span> valid headlines (<span class='hl-blue'>%s</span> raw, <span class='hl-amber'>%s</span> invalid dates removed)", total_n, raw_n, inv_dt_n))),
-              tags$li(HTML(sprintf("<span class='hl-blue'>%s</span> (<span class='hl-gold'>%d</span> calendar years)", date_rng, n_years))),
-              tags$li(HTML(sprintf("<span class='hl-gold'>%d</span> columns, <span class='hl-pos'>%s</span> missing cells in raw input", n_cols, miss_n))),
-              tags$li(HTML("<span class='hl-gold'>4</span> sentiment classes &amp; <span class='hl-gold'>6</span> binary indicator features"))
+              tags$li(HTML(sprintf("<strong>%s</strong> valid headlines (<strong>%s</strong> raw, <strong>%s</strong> invalid dates removed)", total_n, raw_n, inv_dt_n))),
+              tags$li(HTML(sprintf("<strong>%s</strong> (<strong>%d</strong> calendar years)", date_rng, n_years))),
+              tags$li(HTML(sprintf("<strong>%d</strong> columns, <strong>%s</strong> missing cells in raw input", n_cols, miss_n))),
+              tags$li(HTML("<strong>4</strong> sentiment classes &amp; <strong>6</strong> binary indicator features"))
             )
           ),
           div(
             class = "overview-card",
             h4("Key Events & Market Benchmark"),
             tags$ul(
-              tags$li(HTML("<span class='hl-neg'>2008</span> Global Financial Crisis &amp; <span class='hl-gold'>2011</span> Gold Peak")),
-              tags$li(HTML("<span class='hl-neg'>Post-2013</span> Bear Market &amp; <span class='hl-amber'>2016–2018</span> Volatility")),
-              tags$li(HTML(sprintf("Same-day market match: <span class='hl-gold'>%s</span> vs. Next-day accuracy: <span class='hl-blue'>%s</span>", same_day_str, next_day_str)))
+              tags$li(HTML("<strong>2008</strong> Global Financial Crisis &amp; <strong>2011</strong> Gold Peak")),
+              tags$li(HTML("<strong>Post-2013</strong> Bear Market &amp; <strong>2016–2018</strong> Volatility")),
+              tags$li(HTML(sprintf("Same-day market match: <strong>%s</strong> vs. Next-day accuracy: <strong>%s</strong>", same_day_str, next_day_str)))
             )
           )
         )
@@ -973,7 +967,7 @@ server <- function(input, output, session) {
         column(2, kpi_card_ui("Valid Headlines", total_n, yr_span)),
         column(2, kpi_card_ui("Positive Sentiment", pos_pct, "Bullish share")),
         column(3, kpi_card_ui("Negative Sentiment", neg_pct, "Bearish share")),
-        column(3, kpi_card_ui("Positive Headlines Labelled Price Up", pos_up, "Text annotation share")),
+        column(3, kpi_card_ui("Headline Label Match", pos_up, "Pos -> Price_Up (text)")),
         column(2, kpi_card_ui("Next-Day Market Acc", next_day_str, "Actual GC=F close"))
       ),
       fluidRow(
@@ -1097,7 +1091,7 @@ server <- function(input, output, session) {
           if (!is.null(val_summary_tbl)) styled_kable(val_summary_tbl),
           if (!is.null(val_rep) && val_rep$invalid_date_count > 0) {
             div(class = "alert-warn-dark",
-                HTML(sprintf("<span class='hl-amber'>%s</span> record(s) had unparseable dates (e.g., <code>%s</code>) and were safely excluded prior to analysis.",
+                HTML(sprintf("<strong>%s</strong> record(s) had unparseable dates (e.g., <code>%s</code>) and were safely excluded prior to analysis.",
                              comma(val_rep$invalid_date_count), paste(val_rep$invalid_date_samples, collapse = ", "))))
           } else {
             div(class = "alert-ok-dark", "All input dates parsed cleanly with zero invalid-date removals.")
@@ -1275,7 +1269,7 @@ server <- function(input, output, session) {
           "Market Returns (Actual GC=F)",
           tags$br(),
           h3("Actual Historical Gold Price Movement Analysis"),
-          p(HTML("Joined headlines against real historical daily <span class='hl-gold'>COMEX Gold Futures (GC=F)</span> closing prices to test whether headline sentiment reflects same-day price action or predicts future 1-day, 3-day, and 7-day returns.")),
+          p(HTML("Joined headlines against real historical daily <strong>COMEX Gold Futures (GC=F)</strong> closing prices to test whether headline sentiment reflects same-day price action or predicts future 1-day, 3-day, and 7-day returns.")),
           fluidRow(
             column(12, plotlyOutput("market_horizon_plot", height = "430px"),
                    chart_card_footer("market_horizon_note", "dl_market_horizon"))
@@ -1378,31 +1372,14 @@ server <- function(input, output, session) {
   }
 
   make_fig4_gg <- function(df) {
-    monthly <- df %>%
-      count(Year, Month_Name, name = "Count") %>%
-      group_by(Year) %>%
-      mutate(Annual_Pct = Count / sum(Count) * 100) %>%
-      ungroup() %>%
-      group_by(Month_Name) %>%
-      summarise(
-        Mean_Pct  = mean(Annual_Pct, na.rm = TRUE),
-        Avg_Count = mean(Count, na.rm = TRUE),
-        Total_Cnt = sum(Count),
-        .groups   = "drop"
-      ) %>%
-      arrange(Month_Name)
-
-    ggplot(monthly, aes(x = Month_Name, y = Mean_Pct, group = 1)) +
+    monthly <- df %>% count(Month_Name, name = "Count") %>% arrange(Month_Name)
+    ggplot(monthly, aes(x = Month_Name, y = Count, group = 1)) +
       geom_area(fill = GOLD_AMBER, alpha = 0.18) +
       geom_line(colour = GOLD_AMBER, linewidth = 1.1) +
-      geom_point(aes(text = paste0("Month: ", Month_Name,
-                                   "<br>Mean Annual Share: ", sprintf("%.2f%%", Mean_Pct),
-                                   "<br>Avg Headlines/Yr: ", sprintf("%.1f", Avg_Count),
-                                   "<br>Total Headlines: ", comma(Total_Cnt))),
+      geom_point(aes(text = paste0("Month: ", Month_Name, "<br>Headlines: ", comma(Count))),
                  colour = "#c8960c", fill = GOLD_AMBER, shape = 21, size = 3.5, stroke = 1) +
-      scale_y_continuous(labels = function(x) sprintf("%.1f%%", x)) +
-      labs(title = "Fig 4 – Calendar Month Seasonality (Mean Annual Share %)",
-           x = "Month", y = "Mean Annual Share (%)") +
+      scale_y_continuous(labels = comma) +
+      labs(title = "Fig 4 – Monthly Seasonality (Filtered)", x = "Month", y = "Headlines") +
       dark_ggplot_theme()
   }
 
@@ -1418,15 +1395,11 @@ server <- function(input, output, session) {
       ungroup() %>%
       mutate(
         Direction = recode(Direction, "Price_Up" = "Up", "Price_Constant" = "Constant", "Price_Down" = "Down"),
-        dir_lbl   = ifelse(Prop >= 0.08, sprintf("%s %.0f%%", Direction, Prop * 100), ""),
-        tip       = paste0("Sentiment: ", Sentiment, "<br>Direction: ", Direction,
-                           "<br>Share: ", sprintf("%.1f%%", Prop * 100), "<br>N: ", comma(Count))
+        tip = paste0("Sentiment: ", Sentiment, "<br>Direction: ", Direction, "<br>Share: ", sprintf("%.1f%%", Prop * 100))
       )
     validate(need(nrow(dir_df) > 0, "No directional indicator flags found in the selected filters."))
     ggplot(dir_df, aes(x = Sentiment, y = Prop, fill = Direction, text = tip)) +
       geom_col(position = "stack", width = 0.65) +
-      geom_text(aes(label = dir_lbl), position = position_stack(vjust = 0.5),
-                colour = "#ffffff", size = 3.3, fontface = "bold") +
       scale_fill_manual(values = c("Up" = UP_GREEN, "Constant" = CONST_ORANGE, "Down" = DOWN_RED)) +
       scale_y_continuous(labels = percent_format()) +
       labs(title = "Fig 5 – Price Direction by Sentiment", x = "Sentiment", y = "Proportion", fill = "Direction") +
@@ -1440,25 +1413,17 @@ server <- function(input, output, session) {
       mutate(Prop = n / sum(n)) %>%
       ungroup() %>%
       mutate(
-        Sentiment_Label = factor(str_to_title(as.character(Sentiment)),
-                                 levels = str_to_title(SENTIMENT_LEVELS)),
-        tip = paste0("<b>", Sentiment, "</b><br>Year: ", Year,
-                     "<br>Share: ", sprintf("%.1f%%", Prop * 100), "<br>N: ", comma(n))
+        Sentiment_Label = str_to_title(as.character(Sentiment)),
+        tip = paste0("<b>", Sentiment, "</b><br>Year: ", Year, "<br>Share: ", sprintf("%.1f%%", Prop * 100))
       )
-    col_map   <- setNames(unname(SENTIMENT_COLOURS), str_to_title(names(SENTIMENT_COLOURS)))
-    shape_map <- c("Positive" = 16, "Neutral" = 15, "None" = 18, "Negative" = 17)
-    lty_map   <- c("Positive" = "solid", "Neutral" = "dashed", "None" = "dotted", "Negative" = "dotdash")
-    ggplot(sent_year, aes(x = Year, y = Prop, colour = Sentiment_Label,
-                          shape = Sentiment_Label, linetype = Sentiment_Label, group = Sentiment_Label)) +
+    col_map <- setNames(unname(SENTIMENT_COLOURS), str_to_title(names(SENTIMENT_COLOURS)))
+    ggplot(sent_year, aes(x = Year, y = Prop, colour = Sentiment_Label, group = Sentiment_Label)) +
       geom_line(linewidth = 1) +
-      geom_point(aes(text = tip), size = 2.5) +
+      geom_point(aes(text = tip), size = 2.2) +
       scale_colour_manual(values = col_map) +
-      scale_shape_manual(values = shape_map) +
-      scale_linetype_manual(values = lty_map) +
       scale_x_continuous(breaks = scales::pretty_breaks(n = 8)) +
       scale_y_continuous(labels = percent_format()) +
-      labs(title = "Fig 6 – Annual Sentiment Composition", x = "Year", y = "Proportion",
-           colour = NULL, shape = NULL, linetype = NULL) +
+      labs(title = "Fig 6 – Annual Sentiment Composition", x = "Year", y = "Proportion", colour = NULL) +
       dark_ggplot_theme()
   }
 
@@ -1486,21 +1451,14 @@ server <- function(input, output, session) {
                 Constant = mean(Price_Constant, na.rm = TRUE),
                 Down = mean(Price_Down, na.rm = TRUE), .groups = "drop") %>%
       pivot_longer(cols = c("Up", "Constant", "Down"), names_to = "Direction", values_to = "Rate") %>%
-      mutate(
-        Direction = factor(Direction, levels = c("Up", "Constant", "Down")),
-        tip = paste0("Direction: ", Direction, "<br>Year: ", Year, "<br>Rate: ", sprintf("%.1f%%", Rate * 100))
-      )
-    ggplot(dir_yr, aes(x = Year, y = Rate, colour = Direction,
-                       shape = Direction, linetype = Direction, group = Direction)) +
+      mutate(tip = paste0("Direction: ", Direction, "<br>Year: ", Year, "<br>Rate: ", sprintf("%.1f%%", Rate * 100)))
+    ggplot(dir_yr, aes(x = Year, y = Rate, colour = Direction, group = Direction)) +
       geom_line(linewidth = 1) +
-      geom_point(aes(text = tip), size = 2.5) +
+      geom_point(aes(text = tip), size = 2.2) +
       scale_colour_manual(values = c("Up" = UP_GREEN, "Constant" = CONST_ORANGE, "Down" = DOWN_RED)) +
-      scale_shape_manual(values = c("Up" = 17, "Constant" = 15, "Down" = 18)) +
-      scale_linetype_manual(values = c("Up" = "solid", "Constant" = "dashed", "Down" = "dotdash")) +
       scale_x_continuous(breaks = scales::pretty_breaks(n = 8)) +
       scale_y_continuous(labels = percent_format()) +
-      labs(title = "Fig 8 – Annual Price Direction Rate", x = "Year", y = "Rate (proportion)",
-           colour = NULL, shape = NULL, linetype = NULL) +
+      labs(title = "Fig 8 – Annual Price Direction Rate", x = "Year", y = "Rate (proportion)", colour = NULL) +
       dark_ggplot_theme()
   }
 
@@ -1615,54 +1573,30 @@ server <- function(input, output, session) {
   make_market_horizon_gg <- function(m_stats) {
     sum_df <- m_stats$ret_long %>%
       group_by(Sentiment, Horizon) %>%
-      summarise(
-        Mean_Ret = mean(Return_Pct, na.rm = TRUE),
-        N        = sum(!is.na(Return_Pct)),
-        SE       = ifelse(N > 1, stats::sd(Return_Pct, na.rm = TRUE) / sqrt(N), NA_real_),
-        CI95     = ifelse(!is.na(SE), 1.96 * SE, NA_real_),
-        CI_Low   = Mean_Ret - CI95,
-        CI_High  = Mean_Ret + CI95,
-        .groups  = "drop"
-      ) %>%
-      filter(N > 0) %>%
-      mutate(
-        ci_txt = ifelse(is.na(CI95), "N/A", sprintf("[%+.3f%%, %+.3f%%]", CI_Low, CI_High)),
-        tip = paste0("Sentiment: ", Sentiment, "<br>Horizon: ", Horizon,
-                     "<br>Mean Return: ", sprintf("%+.3f%%", Mean_Ret),
-                     "<br>95% CI: ", ci_txt,
-                     "<br>Valid N: ", comma(N))
-      )
+      summarise(Mean_Ret = mean(Return_Pct, na.rm = TRUE), N = n(), .groups = "drop") %>%
+      mutate(tip = paste0("Sentiment: ", Sentiment, "<br>Horizon: ", Horizon,
+                          "<br>Mean Return: ", sprintf("%+.3f%%", Mean_Ret), "<br>N: ", comma(N)))
     ggplot(sum_df, aes(x = Horizon, y = Mean_Ret, fill = Sentiment, text = tip)) +
       geom_hline(yintercept = 0, colour = "#7f8c8d", linetype = "dashed") +
-      geom_col(position = position_dodge(width = 0.78), width = 0.7) +
-      geom_errorbar(aes(ymin = CI_Low, ymax = CI_High, group = Sentiment),
-                    position = position_dodge(width = 0.78), width = 0.24,
-                    colour = "#ecf0f1", linewidth = 0.55, na.rm = TRUE) +
+      geom_col(position = position_dodge(width = 0.75), width = 0.68) +
       scale_fill_manual(values = SENTIMENT_COLOURS) +
-      labs(title = "Mean Realised COMEX Gold (GC=F) Return by Sentiment & Horizon (with 95% CI)",
+      labs(title = "Mean Realised COMEX Gold (GC=F) Return by Headline Sentiment & Horizon",
            x = "Return Horizon", y = "Mean Return (%)", fill = "Sentiment") +
       dark_ggplot_theme()
   }
 
   make_market_dist_gg <- function(m_stats) {
     sub_df <- m_stats$ret_long %>%
-      filter(as.character(Sentiment) %in% c("positive", "negative"))
+      filter(Horizon %in% c("Same-Day", "1-Day Forward"),
+             as.character(Sentiment) %in% c("positive", "negative"))
     validate(need(nrow(sub_df) > 10, "Insufficient matched positive/negative records for return distribution."))
-    n_lbl_df <- sub_df %>%
-      group_by(Horizon, Sentiment) %>%
-      summarise(N = sum(!is.na(Return_Pct)), Med = stats::median(Return_Pct, na.rm = TRUE), .groups = "drop")
-    y_top <- max(sub_df$Return_Pct, na.rm = TRUE)
     ggplot(sub_df, aes(x = Sentiment, y = Return_Pct, fill = Sentiment)) +
       geom_hline(yintercept = 0, colour = "#7f8c8d", linetype = "dashed") +
-      geom_boxplot(alpha = 0.82, outlier.alpha = 0.35, outlier.size = 1.4, colour = "#ecf0f1") +
-      geom_text(data = n_lbl_df,
-                aes(x = Sentiment, y = y_top * 1.06,
-                    label = sprintf("n=%s\nmed=%+.2f%%", comma(N), Med)),
-                inherit.aes = FALSE, colour = "#aab4be", size = 2.9, vjust = 0) +
+      geom_boxplot(alpha = 0.8, outlier.alpha = 0.25, colour = "#ecf0f1") +
       facet_wrap(~ Horizon, nrow = 1) +
       scale_fill_manual(values = SENTIMENT_COLOURS, guide = "none") +
-      scale_y_continuous(expand = expansion(mult = c(0.06, 0.18))) +
-      labs(title = "Gold Return Distribution Across Horizons (Positive vs. Negative, Full Range)",
+      coord_cartesian(ylim = c(-4.5, 4.5)) +
+      labs(title = "Same-Day vs. 1-Day Forward Gold Return Distribution (Positive vs. Negative)",
            x = "Headline Sentiment", y = "Return (%)") +
       dark_ggplot_theme() +
       theme(legend.position = "none")
@@ -1706,7 +1640,7 @@ server <- function(input, output, session) {
     fmt_pp <- function(v) if (length(v) == 0 || is.na(v[1])) "N/A" else sprintf("%+.3f pp", v[1])
     fmt_p  <- function(v) if (length(v) == 0 || is.na(v[1])) "N/A" else as.character(v[1])
     plot_note_ui(sprintf(
-      "Matched <span class='hl-gold'>%s</span> of %s headlines to GC=F trading closes. On the <span class='hl-blue'>Same Day</span>, positive vs. negative returns differ by <span class='hl-gold'>%s</span> (p = <span class='hl-gold'>%s</span>), whereas the <span class='hl-amber'>1-Day Forward</span> spread is <span class='hl-gold'>%s</span> (p = <span class='hl-gold'>%s</span>).",
+      "Matched <strong>%s</strong> of %s headlines to GC=F trading closes. On the <strong>Same Day</strong>, positive vs. negative returns differ by <strong>%s</strong> (p = <strong>%s</strong>), whereas the <strong>1-Day Forward</strong> spread is <strong>%s</strong> (p = <strong>%s</strong>).",
       comma(ms$matched_count), comma(ms$total_count),
       fmt_pp(sd$`Diff (pp)`), fmt_p(sd$`t p-value`),
       fmt_pp(nd$`Diff (pp)`), fmt_p(nd$`t p-value`)
@@ -1718,7 +1652,7 @@ server <- function(input, output, session) {
     if (is.null(ms)) return(plot_note_ui("No market return distribution available."))
     fmt_acc <- function(v) if (is.null(v) || is.na(v)) "N/A" else sprintf("%.1f%%", v)
     plot_note_ui(sprintf(
-      "Full-range boxplots across all 4 horizons (Same-Day, 1d, 3d, 7d) show extreme tail returns and sample sizes directly, illustrating why sentiment separates <span class='hl-blue'>Same-Day</span> moves (<span class='hl-gold'>%s</span> match) far more strongly than <span class='hl-amber'>Next-Day</span> moves (<span class='hl-gold'>%s</span> directional accuracy).",
+      "Boxplots highlight why headline sentiment separates <strong>Same-Day</strong> moves (<strong>%s</strong> match) far more strongly than <strong>Next-Day</strong> forward moves (<strong>%s</strong> directional accuracy).",
       fmt_acc(ms$same_day_acc), fmt_acc(ms$next_day_acc)
     ))
   })
@@ -1761,7 +1695,7 @@ server <- function(input, output, session) {
         style = "background:#16213e;border-radius:12px;padding:1.1rem 1.4rem;border:1px solid #2c3e50;margin-bottom:1rem;",
         tags$p(
           style = "color:#aab4be;font-size:1rem;margin:0;",
-          HTML("Every statistic, correlation, p-value, and conclusion below is <span class='hl-gold'>computed dynamically</span> from the active dataset and historical gold price series.")
+          HTML("Every statistic, correlation, p-value, and conclusion below is <strong>computed dynamically</strong> from the active dataset and historical gold price series.")
         )
       ),
       tabsetPanel(
