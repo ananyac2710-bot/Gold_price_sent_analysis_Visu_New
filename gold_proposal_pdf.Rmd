@@ -1,0 +1,173 @@
+---
+title: |
+  | **Gold Market Sentiment Analysis**
+  | *A News-Driven Approach to Price Direction Prediction*
+author: "Project Proposal"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  pdf_document:
+    keep_tex: true
+    number_sections: true
+    toc: false
+    latex_engine: pdflatex
+    fig_caption: true
+geometry: "top=1in, bottom=1in, left=1in, right=1in"
+fontsize: 11pt
+header-includes:
+  - \usepackage{booktabs}
+  - \usepackage{float}
+  - \usepackage{caption}
+  - \usepackage{titlesec}
+  - \usepackage{parskip}
+  - \usepackage{setspace}
+  - \usepackage{xcolor}
+  - \usepackage{hyperref}
+  - \captionsetup[figure]{font=small, labelfont=bf, skip=4pt}
+  - \titlespacing{\section}{0pt}{8pt}{4pt}
+  - \titlespacing{\subsection}{0pt}{6pt}{3pt}
+  - \setlength{\parskip}{4pt}
+  - \setlength{\parindent}{0pt}
+  - \hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
+  - \onehalfspacing
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo    = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.pos = "H",
+  out.extra = ""
+)
+
+# Path where all plots were saved by gold_eda_plots.R
+PLOT_DIR <- "C:/Users/user/Visu"
+
+# Helper: build full path for a plot filename
+plot_path <- function(filename) file.path(PLOT_DIR, filename)
+```
+
+---
+
+# Introduction
+
+Gold has long served as the world's premier *safe-haven* asset — a reliable store of value during periods of economic turbulence, currency instability, and geopolitical uncertainty. In contemporary financial markets, gold prices are shaped not only by macroeconomic fundamentals such as interest rates, inflation, and US dollar strength, but increasingly by the **information environment** created by financial media.
+
+This proposal addresses a central question:
+
+> *Can the linguistic framing and directional cues embedded in gold-market news headlines reliably predict short-term price direction?*
+
+Understanding this relationship carries practical significance for **portfolio managers** hedging equity risk, **algorithmic traders** building NLP-driven signals, **central banks** monitoring commodity sentiment as a leading indicator, and **retail investors** timing gold entries and exits.
+
+Despite broad intuition that "bad news raises gold prices," the precise mapping from headline semantics — sentiment polarity, information time-horizon, and comparative framing — to actual price direction remains poorly quantified. This proposal outlines a structured exploratory framework to surface these patterns from nearly two decades of gold-market news.
+
+---
+
+# Data Description
+
+## Dataset Overview
+
+The **Gold Market Sentiment dataset** (Sinha \& Khandait) is a curated corpus of gold-price-related news headlines sourced from MarketWatch and similar financial outlets, spanning **February 2000 to February 2019**. The dataset captures significant market events including the 2008 Global Financial Crisis, the 2011 gold price peak (~\$1,900/oz), the post-2013 bear market, and the 2016–2018 volatility period.
+
+The dataset contains **10,570 observations** across **10 variables** with no missing values.
+
+## Variable Dictionary
+
+| Variable | Type | Description |
+|---|---|---|
+| `Date` | Date | Publication date of the headline |
+| `URL` | Character | Source URL of the article |
+| `News` | Character | Raw headline text |
+| `Price Direction Up` | Binary (0/1) | Headline implies gold price increase |
+| `Price Direction Constant` | Binary (0/1) | Headline implies price stability |
+| `Price Direction Down` | Binary (0/1) | Headline implies gold price decrease |
+| `Asset Comparison` | Binary (0/1) | Headline compares gold to another asset |
+| `Past Information` | Binary (0/1) | Headline references past price data |
+| `Future Information` | Binary (0/1) | Headline references future price outlook |
+| `Price Sentiment` | Categorical | Overall tone: positive / neutral / none / negative |
+
+Table: Variable dictionary for the Gold Market Sentiment dataset.
+
+## Analytical Approach
+
+The analysis proceeds in three stages: **(1) Univariate EDA** to examine individual variable distributions; **(2) Bivariate EDA** to study pairwise relationships, particularly sentiment versus price direction; and **(3) Multivariate EDA** to reveal complex interaction patterns across sentiment, information type, and time.
+
+---
+
+# Exploratory Data Analysis
+
+## Univariate Analysis
+
+```{r fig-uni1, fig.cap="Distribution of price sentiment labels across all 10,570 headlines. Positive (41.7\\%) and negative (36.1\\%) dominate; neutral headlines are rare (3.6\\%).", fig.height=3.0, fig.width=6.5}
+knitr::include_graphics(plot_path("Fig01_Univariate_Sentiment_Distribution.png"))
+```
+
+```{r fig-uni2, fig.cap="Annual headline volume from 2000 to 2019. News coverage grew sharply after 2015, peaking at over 2,000 headlines in 2017. Key economic events (GFC in 2008; gold price peak in 2011) are annotated.", fig.height=3.0, fig.width=6.5}
+knitr::include_graphics(plot_path("Fig02_Univariate_Annual_Volume.png"))
+```
+
+Figure 1 reveals a clear class imbalance in sentiment labels, with positive and negative headlines accounting for nearly 78\% of all observations. Figure 2 shows that news coverage is heavily right-skewed temporally — the majority of headlines are concentrated in 2016–2018, which must be accounted for in any temporal modelling strategy.
+
+\newpage
+
+## Bivariate Analysis
+
+```{r fig-biv1, fig.cap="Price direction composition within each sentiment class. Positive headlines map to an upward direction in approximately 85\\% of cases; negative headlines map to a downward direction in approximately 83\\% of cases.", fig.height=3.0, fig.width=6.5}
+knitr::include_graphics(plot_path("Fig05_Bivariate_Direction_by_Sentiment.png"))
+```
+
+```{r fig-biv2, fig.cap="Annual sentiment composition from 2000 to 2019. A clear regime shift is visible after 2013, when the gold price correction triggered a sustained rise in negative-sentiment coverage.", fig.height=3.0, fig.width=6.5}
+knitr::include_graphics(plot_path("Fig06_Bivariate_Sentiment_Over_Time.png"))
+```
+
+Figure 3 confirms a strong alignment between sentiment labels and directional flags, validating the internal consistency of the dataset's annotation scheme. Figure 4 demonstrates that the sentiment mix is not stationary — the dominance of positive sentiment before 2013 gives way to a more negative-skewed distribution thereafter, reflecting the real-world gold bear market.
+
+\newpage
+
+## Multivariate Analysis
+
+```{r fig-multi1, fig.cap="Pearson correlation heatmap of all binary indicator variables. Price Direction Up and Down are strongly negatively correlated ($r = -0.61$). Past Information and Future Information show a near-perfect inverse relationship ($r = -0.998$), indicating that articles almost exclusively adopt one temporal perspective.", fig.height=3.8, fig.width=6.5}
+knitr::include_graphics(plot_path("Fig09_Multivariate_Correlation_Heatmap.png"))
+```
+
+```{r fig-multi2, fig.cap="Three-way interaction: information time-horizon (Past vs. Future) by price direction, faceted by sentiment class. Future Information cues appear disproportionately in positive, upward-direction headlines, making them a high-discriminatory feature.", fig.height=3.2, fig.width=6.8}
+knitr::include_graphics(plot_path("Fig10_Multivariate_Sentiment_Direction_InfoType.png"))
+```
+
+Figure 5 reveals two critical structural properties of the dataset: mutual exclusivity of directional flags and near-perfect complementarity of information time-horizon flags. Figure 6 adds a third dimension, showing that even within the rare class of Future Information-bearing headlines, sentiment polarity strongly governs which directional flag is activated.
+
+---
+
+# Results
+
+The EDA surfaces the following key findings across all three levels of analysis.
+
+**Univariate findings.** Positive sentiment is the dominant label (41.7\%), followed by negative (36.1\%), with neutral (3.6\%) and none (18.6\%) accounting for the remainder. Past Information is present in approximately 97\% of all headlines — a near-universal feature — while Future Information appears in only 3\% of articles, making it a high-signal rarity. News volume is heavily concentrated in 2016–2018, requiring temporal stratification in downstream modelling.
+
+**Bivariate findings.** Sentiment labels are strongly predictive of directional flags: positive sentiment co-occurs with *Price Up* in ~85\% of cases, and negative sentiment with *Price Down* in ~83\% of cases. The annual sentiment composition exhibits a clear structural break around 2013, coinciding with the gold price correction, after which negative sentiment became persistently more prevalent. Asset Comparison flags are slightly more common in neutral and "none" sentiment headlines, suggesting that comparative framing dilutes directional clarity.
+
+**Multivariate findings.** The near-perfect inverse correlation between Past Information and Future Information ($r = -0.998$) indicates these are mutually exclusive annotation categories. The strong negative correlation between Price Up and Price Down ($r = -0.61$) confirms that directional signals are largely non-overlapping. A three-way analysis reveals that Future Information cues concentrate in positive, upward-direction headlines — making this rare feature particularly valuable as a predictive signal.
+
+---
+
+# Conclusion
+
+The results confirm that gold-market news sentiment is a reliable proxy for annotated price direction. The strong alignment between sentiment polarity and directional flags validates the premise that NLP features extracted from financial headlines can serve as the basis for a price direction prediction model.
+
+Several implications follow directly from the EDA:
+
+**1. Future-oriented language is a disproportionately powerful signal.** Although present in only 3\% of headlines, Future Information cues are strongly associated with positive, upward-direction framing. Any classifier should assign high weight to this feature.
+
+**2. Past Information alone is not discriminative.** Its near-universal presence (~97\%) means it contributes minimal marginal information on its own. However, its interaction with sentiment polarity may still be informative in a combined feature space.
+
+**3. Temporal non-stationarity demands adaptive modelling.** The structural shift in sentiment distribution after 2013 means that a model trained on pre-2013 data will be miscalibrated for the post-2013 period. Rolling-window retraining or temporal cross-validation strategies are necessary for production deployment.
+
+**4. Class imbalance must be handled explicitly.** With sentiment categories unevenly distributed and the "constant" direction label representing only ~4\% of observations, models trained without class-weighting or oversampling (e.g., SMOTE) will default to majority-class predictions.
+
+**5. Asset comparison signals ambiguity.** Headlines invoking comparative framing between gold and other assets tend toward neutral sentiment, suggesting these headlines carry less directional information and may require separate handling in a multi-class architecture.
+
+In aggregate, this dataset provides a well-annotated, temporally rich foundation for building a gold price direction classifier from news headline features. The EDA demonstrates internal consistency, temporal coherence, and clear feature–label alignment — all necessary preconditions for robust supervised learning.
+
+---
+
+*Word count: \~900 words | Figures: 6 | Tables: 1 | Pages: 8 (estimated)*
