@@ -473,6 +473,18 @@ details.dark-expander[open] summary {
   padding: 0.55rem 0.85rem !important;
   color: #ecf0f1 !important;
 }
+.dark-table tbody tr,
+.dark-table.table-hover > tbody > tr {
+  background-color: #16213e !important;
+}
+.dark-table.table-hover > tbody > tr:hover,
+.dark-table.table-hover > tbody > tr:hover > td,
+.dark-table.table-hover > tbody > tr:hover > th,
+.dark-table tbody tr:hover,
+.dark-table tbody tr:hover > td {
+  background-color: #24345a !important;
+  color: #ffffff !important;
+}
 
 /* DT dark styling */
 .dataTables_wrapper {
@@ -488,11 +500,33 @@ table.dataTable thead th {
   color: #e8b923 !important;
   border-bottom: 1px solid #2c3e50 !important;
 }
-table.dataTable tbody tr {
+table.dataTable tbody tr,
+table.dataTable.stripe tbody tr.odd,
+table.dataTable.display tbody tr.odd,
+table.dataTable.display tbody tr.odd > .sorting_1,
+table.dataTable.order-column.stripe tbody tr.odd > .sorting_1 {
   background-color: #16213e !important;
+  color: #ecf0f1 !important;
 }
-table.dataTable tbody tr:hover {
-  background-color: #1f2d4d !important;
+table.dataTable.stripe tbody tr.even,
+table.dataTable.display tbody tr.even,
+table.dataTable.display tbody tr.even > .sorting_1,
+table.dataTable.order-column.stripe tbody tr.even > .sorting_1 {
+  background-color: #1a2642 !important;
+  color: #ecf0f1 !important;
+}
+table.dataTable tbody tr:hover,
+table.dataTable tbody tr:hover > td,
+table.dataTable.hover tbody tr:hover,
+table.dataTable.display tbody tr:hover,
+table.dataTable.display tbody tr:hover > .sorting_1,
+table.dataTable.order-column.hover tbody tr:hover > .sorting_1 {
+  background-color: #24345a !important;
+  color: #ffffff !important;
+}
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+  color: #aab4be !important;
 }
 .dataTables_wrapper .dataTables_filter input,
 .dataTables_wrapper .dataTables_length select {
