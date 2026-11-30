@@ -117,6 +117,10 @@ insight_box_ui <- function(text) {
   div(class = "insight-box", HTML(text))
 }
 
+plot_note_ui <- function(text) {
+  div(class = "plot-note", HTML(text))
+}
+
 section_header_ui <- function(text) {
   div(class = "section-header", text)
 }
@@ -164,7 +168,7 @@ style_plotly <- function(p, height = 420) {
       xaxis = list(gridcolor = "rgba(255,255,255,0.08)", zeroline = FALSE),
       yaxis = list(gridcolor = "rgba(255,255,255,0.08)", zeroline = FALSE)
     ) %>%
-    config(displayModeBar = TRUE, displaylogo = FALSE)
+    config(displayModeBar = "hover", displaylogo = FALSE)
 }
 
 # -- Custom CSS matching app.py ------------------------------------------------
@@ -242,18 +246,24 @@ body {
   color: #ecf0f1;
 }
 
-/* Radio navigation styling */
-.sidebar-panel .shiny-input-radiogroup label {
+/* Radio & checkbox styling */
+.sidebar-panel .shiny-input-radiogroup label,
+.sidebar-panel .shiny-input-checkboxgroup label {
   display: flex;
   align-items: center;
-  padding: 0.45rem 0.6rem;
+  padding: 0.35rem 0.6rem;
   border-radius: 6px;
   color: #ecf0f1;
   font-weight: 500;
   cursor: pointer;
 }
-.sidebar-panel .shiny-input-radiogroup label:hover {
+.sidebar-panel .shiny-input-radiogroup label:hover,
+.sidebar-panel .shiny-input-checkboxgroup label:hover {
   background: rgba(232, 185, 35, 0.12);
+}
+.sidebar-panel .shiny-input-checkboxgroup input[type='checkbox'] {
+  accent-color: #e8b923;
+  margin-right: 0.55rem;
 }
 
 /* Reset button */
@@ -286,33 +296,33 @@ body {
   color: #0f0f1a !important;
 }
 
-/* KPI card */
+/* KPI card (compact) */
 .kpi-card {
   background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
   border: 1px solid #e8b923;
-  border-radius: 12px;
-  padding: 1.2rem 1rem;
+  border-radius: 10px;
+  padding: 0.72rem 0.65rem;
   text-align: center;
-  margin-bottom: 0.5rem;
-  box-shadow: 0 4px 15px rgba(232, 185, 35, 0.15);
+  margin-bottom: 0.45rem;
+  box-shadow: 0 3px 10px rgba(232, 185, 35, 0.12);
 }
 .kpi-card .kpi-label {
-  font-size: 0.82rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: #aab4be;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.25rem;
 }
 .kpi-card .kpi-value {
-  font-size: 2.15rem;
+  font-size: 1.5rem;
   font-weight: 700;
   color: #e8b923;
   line-height: 1.1;
 }
 .kpi-card .kpi-sub {
-  font-size: 0.8rem;
+  font-size: 0.7rem;
   color: #7f8c8d;
-  margin-top: 0.25rem;
+  margin-top: 0.2rem;
 }
 
 /* Metric box (Data Exploration Overview) */
@@ -353,6 +363,42 @@ body {
   margin: 0.6rem 0;
   color: #ecf0f1;
   font-size: 0.98rem;
+}
+
+/* Small-font note below each plot */
+.plot-note {
+  background: rgba(22, 33, 62, 0.72);
+  border-left: 3px solid #e8b923;
+  border-radius: 6px;
+  padding: 0.55rem 0.85rem;
+  margin: 0.4rem 0 1rem 0;
+  color: #aab4be;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+/* Overview & finding cards (always visible, no tap-to-open) */
+.overview-card,
+.finding-card {
+  background: #16213e;
+  border: 1px solid #2c3e50;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.9rem;
+}
+.overview-card h4,
+.finding-card h4 {
+  color: #e8b923 !important;
+  font-size: 1.08rem !important;
+  font-weight: 700;
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+.finding-card p,
+.overview-card p,
+.overview-card ul {
+  margin-bottom: 0.45rem;
+  color: #ecf0f1;
 }
 
 /* Collapsible expander */
@@ -535,11 +581,32 @@ ui <- fluidPage(
         ),
         selected = "Home / Overview"
       ),
-      tags$hr(),
-      h3("Global Filters"),
-      tags$p(style = "font-size:0.88rem;color:#7f8c8d;", "Applied across all analysis pages"),
       uiOutput("upload_ui"),
-      uiOutput("filter_controls_ui"),
+      conditionalPanel(
+        condition = "input.page == 'Analysis & Visualisations'",
+        tags$hr(),
+        h3("Global Filters"),
+        tags$p(style = "font-size:0.86rem;color:#7f8c8d;", "Applied to visualisations"),
+        actionButton("reset_filters", "Reset Filters", class = "btn-reset"),
+        sliderInput(
+          inputId = "year_range",
+          label   = "Year range",
+          min     = if (!is.null(initial_df) && nrow(initial_df) > 0) min(initial_df$Year, na.rm = TRUE) else 2000,
+          max     = if (!is.null(initial_df) && nrow(initial_df) > 0) max(initial_df$Year, na.rm = TRUE) else 2019,
+          value   = c(
+            if (!is.null(initial_df) && nrow(initial_df) > 0) min(initial_df$Year, na.rm = TRUE) else 2000,
+            if (!is.null(initial_df) && nrow(initial_df) > 0) max(initial_df$Year, na.rm = TRUE) else 2019
+          ),
+          step    = 1,
+          sep     = ""
+        ),
+        checkboxGroupInput(
+          inputId  = "sent_classes",
+          label    = "Sentiment classes",
+          choices  = SENTIMENT_LEVELS,
+          selected = SENTIMENT_LEVELS
+        )
+      ),
       tags$hr(),
       tags$small(
         style = "font-size:0.86rem;line-height:1.5;display:block;",
@@ -577,36 +644,17 @@ server <- function(input, output, session) {
     req(input$uploaded_csv)
     tryCatch({
       df_up <- readr::read_csv(input$uploaded_csv$datapath, show_col_types = FALSE)
-      rv$raw_df <- clean_gold_df(df_up)
+      cleaned <- clean_gold_df(df_up)
+      rv$raw_df <- cleaned
+      if (nrow(cleaned) > 0) {
+        yr_min <- min(cleaned$Year, na.rm = TRUE)
+        yr_max <- max(cleaned$Year, na.rm = TRUE)
+        updateSliderInput(session, "year_range", min = yr_min, max = yr_max, value = c(yr_min, yr_max))
+        updateCheckboxGroupInput(session, "sent_classes", selected = SENTIMENT_LEVELS)
+      }
     }, error = function(e) {
       showNotification(paste("Could not parse CSV:", e$message), type = "error")
     })
-  })
-
-  output$filter_controls_ui <- renderUI({
-    df <- rv$raw_df
-    if (is.null(df) || nrow(df) == 0) return(NULL)
-    yr_min <- min(df$Year, na.rm = TRUE)
-    yr_max <- max(df$Year, na.rm = TRUE)
-    tagList(
-      actionButton("reset_filters", "Reset Filters", class = "btn-reset"),
-      sliderInput(
-        inputId = "year_range",
-        label   = "Year range",
-        min     = yr_min,
-        max     = yr_max,
-        value   = c(yr_min, yr_max),
-        step    = 1,
-        sep     = ""
-      ),
-      selectizeInput(
-        inputId  = "sent_classes",
-        label    = "Sentiment classes",
-        choices  = SENTIMENT_LEVELS,
-        selected = SENTIMENT_LEVELS,
-        multiple = TRUE
-      )
-    )
   })
 
   observeEvent(input$reset_filters, {
@@ -615,20 +663,23 @@ server <- function(input, output, session) {
     yr_min <- min(df$Year, na.rm = TRUE)
     yr_max <- max(df$Year, na.rm = TRUE)
     updateSliderInput(session, "year_range", value = c(yr_min, yr_max))
-    updateSelectizeInput(session, "sent_classes", selected = SENTIMENT_LEVELS)
+    updateCheckboxGroupInput(session, "sent_classes", selected = SENTIMENT_LEVELS)
   })
 
   filtered_df <- reactive({
     df <- rv$raw_df
     if (is.null(df)) return(NULL)
-    if (!is.null(input$year_range) && length(input$year_range) == 2) {
-      df <- df %>% filter(Year >= input$year_range[1], Year <= input$year_range[2])
+    if (identical(input$page, "Analysis & Visualisations")) {
+      if (!is.null(input$year_range) && length(input$year_range) == 2) {
+        df <- df %>% filter(Year >= input$year_range[1], Year <= input$year_range[2])
+      }
+      sents <- input$sent_classes
+      if (is.null(sents)) {
+        sents <- character(0)
+      }
+      df <- df %>% filter(as.character(Sentiment) %in% sents)
     }
-    sents <- input$sent_classes
-    if (is.null(sents) || length(sents) == 0) {
-      sents <- SENTIMENT_LEVELS
-    }
-    df %>% filter(as.character(Sentiment) %in% sents)
+    df
   })
 
   # ── Page Router ─────────────────────────────────────────────────────────────
@@ -636,13 +687,13 @@ server <- function(input, output, session) {
     req(input$page)
 
     if (input$page == "Home / Overview") {
-      render_home_ui(filtered_df())
+      render_home_ui(rv$raw_df)
     } else if (input$page == "Data Exploration") {
-      render_exploration_ui(filtered_df())
+      render_exploration_ui(rv$raw_df)
     } else if (input$page == "Analysis & Visualisations") {
-      render_analysis_ui(filtered_df())
+      render_analysis_ui(rv$raw_df)
     } else {
-      render_insights_ui(filtered_df())
+      render_insights_ui(rv$raw_df)
     }
   })
 
@@ -678,35 +729,6 @@ server <- function(input, output, session) {
       corr_ud <- "−0.61"; corr_pf <- "−0.998"
     }
 
-    gallery_figs <- list(
-      c("Fig01_Univariate_Sentiment_Distribution.png",       "Fig 1 – Sentiment Distribution"),
-      c("Fig02_Univariate_Annual_Volume.png",                "Fig 2 – Annual Headline Volume"),
-      c("Fig05_Bivariate_Direction_by_Sentiment.png",        "Fig 5 – Direction by Sentiment"),
-      c("Fig06_Bivariate_Sentiment_Over_Time.png",           "Fig 6 – Sentiment Over Time"),
-      c("Fig09_Multivariate_Correlation_Heatmap.png",        "Fig 9 – Correlation Heatmap"),
-      c("Fig10_Multivariate_Sentiment_Direction_InfoType.png", "Fig 10 – Info-Type × Direction")
-    )
-
-    gallery_rows <- lapply(seq(1, length(gallery_figs), by = 2), function(i) {
-      pair <- gallery_figs[i:min(i + 1, length(gallery_figs))]
-      fluidRow(
-        lapply(pair, function(item) {
-          fname <- item[1]; cap <- item[2]
-          fpath <- file.path(app_dir, fname)
-          column(
-            6,
-            if (file.exists(fpath)) {
-              div(class = "fig-card",
-                  tags$img(src = file.path("eda_figs", fname), alt = cap),
-                  div(class = "fig-caption", cap))
-            } else {
-              div(class = "alert-warn-dark", paste("Image not found:", fname))
-            }
-          )
-        })
-      )
-    })
-
     meth_cards <- list(
       list("01", "Data Acquisition", "10,570 headlines from MarketWatch (2000–2019) annotated by Sinha & Khandait with sentiment & directional flags"),
       list("02", "Univariate EDA",   "Distribution of each variable individually — sentiment prevalence, annual volume, monthly seasonality"),
@@ -721,22 +743,25 @@ server <- function(input, output, session) {
         p(style = "color:#aab4be;font-size:1.2rem;margin-top:0.35rem;", "A News-Driven Approach to Price Direction Prediction")
       ),
       tags$hr(style = "border-color:#2c3e50;"),
-      tags$details(
-        class = "dark-expander", open = NA,
-        tags$summary("Project Overview"),
-        fluidRow(
-          column(
-            7,
-            tags$p(tags$strong("Objective")),
+      section_header_ui("Project Overview"),
+      fluidRow(
+        column(
+          7,
+          div(
+            class = "overview-card",
+            h4("Objective"),
             tags$p(HTML("Investigate whether <em>headline semantics</em> — sentiment polarity, information time-horizon, and comparative asset framing — can reliably predict short-term <strong>gold price direction</strong> using 20 years of annotated financial news.")),
-            tags$p(tags$strong("Problem Statement")),
+            h4("Problem Statement"),
             tags$p(HTML("Despite the intuition that <em>\"bad news raises gold prices,\"</em> the precise mapping from headline language to price movement remains poorly quantified. Existing NLP studies focus mainly on equity markets, leaving the gold domain underexplored. This project uses the <strong>Gold Market Sentiment dataset</strong> (Sinha &amp; Khandait, 2000–2019) to surface these patterns through three complementary layers of EDA.")),
-            tags$p(tags$strong("Methodology")),
+            h4("Methodology"),
             styled_kable(methodology_tbl)
-          ),
-          column(
-            5,
-            tags$p(tags$strong("Dataset Highlights")),
+          )
+        ),
+        column(
+          5,
+          div(
+            class = "overview-card",
+            h4("Dataset Highlights"),
             tags$ul(
               tags$li(HTML("<strong>10,570</strong> annotated headlines")),
               tags$li(HTML("<strong>Feb 2000 – Feb 2019</strong> (19 years)")),
@@ -744,8 +769,11 @@ server <- function(input, output, session) {
               tags$li(HTML("Source: <em>MarketWatch</em> &amp; similar outlets")),
               tags$li("4 sentiment classes"),
               tags$li("6 binary indicator features")
-            ),
-            tags$p(tags$strong("Key Events Captured")),
+            )
+          ),
+          div(
+            class = "overview-card",
+            h4("Key Events Captured"),
             tags$ul(
               tags$li("2008 Global Financial Crisis"),
               tags$li("2011 Gold Price Peak (~$1,900/oz)"),
@@ -764,17 +792,12 @@ server <- function(input, output, session) {
         column(3, kpi_card_ui("Positive -> Price Up", pos_up, "Headline alignment")),
         column(2, kpi_card_ui("Future Info Cues", fut_pct, "High-signal rarity"))
       ),
-      tags$br(),
       fluidRow(
         column(3, kpi_card_ui("Past Info Prevalence", past_pct, "Near-universal feature")),
         column(3, kpi_card_ui("Neutral Headlines", neu_pct, "Rare class")),
         column(3, kpi_card_ui("Corr: Up<->Down", corr_ud, "Directional exclusivity")),
         column(3, kpi_card_ui("Corr: Past<->Future", corr_pf, "Temporal exclusivity"))
       ),
-      tags$hr(style = "border-color:#2c3e50;"),
-      section_header_ui("EDA Figure Gallery"),
-      p(HTML("Static plots generated by the R analysis pipeline (<code>gold_eda_plots.R</code>).")),
-      gallery_rows,
       tags$hr(style = "border-color:#2c3e50;"),
       section_header_ui("Methodology Summary"),
       fluidRow(
@@ -1010,24 +1033,24 @@ server <- function(input, output, session) {
             column(
               6,
               plotlyOutput("fig1_plot", height = "420px"),
-              insight_box_ui("Positive (41.7%) and negative (36.1%) sentiments dominate, while neutral headlines are rare (3.6%).")
+              plot_note_ui("This chart shows how headlines are distributed across sentiment classes: positive (41.7%) and negative (36.1%) dominate, while neutral headlines are rare (3.6%).")
             ),
             column(
               6,
               plotlyOutput("fig2_plot", height = "420px"),
-              insight_box_ui("Coverage spikes after 2015 and peaks in 2017 (>2,000 headlines). GFC (2008) and gold peak (2011) are annotated.")
+              plot_note_ui("This chart tracks annual headline volume from 2000 to 2019, showing a sharp post-2015 surge peaking in 2017 alongside annotated GFC (2008) and Gold Peak (2011) periods.")
             )
           ),
           fluidRow(
             column(
               6,
               plotlyOutput("fig3_plot", height = "420px"),
-              insight_box_ui("Past Information is present in ~97% of all headlines — near-universal. Future Information appears in only ~3%.")
+              plot_note_ui("This bar chart shows how often each binary indicator appears: Past Information is present in ~97% of headlines, whereas Future Information appears in only ~3%.")
             ),
             column(
               6,
               plotlyOutput("fig4_plot", height = "420px"),
-              insight_box_ui("No strong single-month peak — gold news is distributed fairly evenly across the calendar year.")
+              plot_note_ui("This monthly trend aggregates headlines across all years and shows steady coverage across the calendar year with no extreme single-month spike.")
             )
           )
         ),
@@ -1039,24 +1062,24 @@ server <- function(input, output, session) {
             column(
               6,
               plotlyOutput("fig5_plot", height = "420px"),
-              insight_box_ui("Positive and negative headlines align strongly with their respective directional cues.")
+              plot_note_ui("This stacked breakdown shows that positive headlines align strongly with Price Up cues and negative headlines align strongly with Price Down cues.")
             ),
             column(
               6,
               plotlyOutput("fig6_plot", height = "420px"),
-              insight_box_ui("A clear structural break after 2013: negative sentiment became persistently dominant as the gold bear market set in.")
+              plot_note_ui("This time series reveals a clear regime shift after 2013: negative sentiment became persistently dominant as the gold bear market unfolded.")
             )
           ),
           fluidRow(
             column(
               6,
               plotlyOutput("fig7_plot", height = "420px"),
-              insight_box_ui("Asset Comparison is slightly more prevalent in neutral/none headlines — comparative framing dilutes directional clarity.")
+              plot_note_ui("This comparison shows Asset Comparison flags appear slightly more often in neutral and unclassified ('none') headlines, where comparative framing dilutes directional clarity.")
             ),
             column(
               6,
               plotlyOutput("fig8_plot", height = "420px"),
-              insight_box_ui("Price-Down cues rose sharply after 2013, echoing the gold bear market. Price-Up cues declined correspondingly.")
+              plot_note_ui("This annual rate chart shows Price-Down cues rising sharply after 2013 while Price-Up cues declined, mirroring the broader market cycle.")
             )
           )
         ),
@@ -1068,24 +1091,25 @@ server <- function(input, output, session) {
             column(
               6,
               plotlyOutput("fig9_plot", height = "430px"),
-              insight_box_ui("Past<->Future Info correlation: −0.998 (mutually exclusive). Price Up<->Down: −0.61 (largely non-overlapping).")
+              plot_note_ui("This correlation matrix confirms that Past and Future Information are near-perfect complements (r = −0.998) and Price Up vs. Price Down are strongly inverse (r = −0.61).")
             ),
             column(
               6,
               plotlyOutput("fig10_plot", height = "430px"),
-              insight_box_ui("Future Information cues concentrate in positive, upward-direction headlines — a rare but high-discriminatory predictor.")
+              plot_note_ui("This three-way view shows that rare Future Information cues concentrate heavily in positive, upward-direction headlines rather than bearish coverage.")
             )
           ),
           tags$hr(style = "border-color:#2c3e50;"),
           fluidRow(
             column(
               6,
-              plotlyOutput("fig11_plot", height = "500px")
+              plotlyOutput("fig11_plot", height = "500px"),
+              plot_note_ui("This stacked bar chart displays absolute annual headline counts by sentiment, highlighting both the 2016–2018 volume spike and the changing polarity mix.")
             ),
             column(
               6,
               plotlyOutput("fig12_plot", height = "350px"),
-              insight_box_ui("No single month is dramatically more sentiment-shifted; seasonal patterns are subtle across the 20-year span.")
+              plot_note_ui("This row-normalised heatmap shows how each sentiment class is distributed across calendar months, indicating subtle rather than sharp seasonal shifts.")
             )
           )
         )
@@ -1095,7 +1119,8 @@ server <- function(input, output, session) {
 
   # Fig 1: Sentiment distribution
   output$fig1_plot <- renderPlotly({
-    df <- filtered_df(); req(df, nrow(df) > 0)
+    df <- filtered_df()
+    validate(need(!is.null(df) && nrow(df) > 0, "No data matches the current filters. Select at least one sentiment class or adjust the year range."))
     sent_counts <- df %>%
       count(Sentiment, name = "Count") %>%
       mutate(
@@ -1118,7 +1143,8 @@ server <- function(input, output, session) {
 
   # Fig 2: Annual volume
   output$fig2_plot <- renderPlotly({
-    df <- filtered_df(); req(df, nrow(df) > 0)
+    df <- filtered_df()
+    validate(need(!is.null(df) && nrow(df) > 0, "No data matches the current filters. Select at least one sentiment class or adjust the year range."))
     annual <- df %>% count(Year, name = "Count") %>% arrange(Year)
     max_y <- max(annual$Count, na.rm = TRUE)
 
@@ -1141,7 +1167,8 @@ server <- function(input, output, session) {
 
   # Fig 3: Binary indicator prevalence
   output$fig3_plot <- renderPlotly({
-    df <- filtered_df(); req(df, nrow(df) > 0)
+    df <- filtered_df()
+    validate(need(!is.null(df) && nrow(df) > 0, "No data matches the current filters. Select at least one sentiment class or adjust the year range."))
     bin_cols <- intersect(
       c("Price_Up", "Price_Constant", "Price_Down", "Asset_Comparison", "Past_Info", "Future_Info"),
       names(df)
@@ -1177,7 +1204,8 @@ server <- function(input, output, session) {
 
   # Fig 4: Monthly seasonality
   output$fig4_plot <- renderPlotly({
-    df <- filtered_df(); req(df, nrow(df) > 0)
+    df <- filtered_df()
+    validate(need(!is.null(df) && nrow(df) > 0, "No data matches the current filters. Select at least one sentiment class or adjust the year range."))
     monthly <- df %>%
       count(Month_Name, name = "Count") %>%
       arrange(Month_Name)
@@ -1196,7 +1224,8 @@ server <- function(input, output, session) {
 
   # Fig 5: Direction by sentiment
   output$fig5_plot <- renderPlotly({
-    df <- filtered_df(); req(df, nrow(df) > 0)
+    df <- filtered_df()
+    validate(need(!is.null(df) && nrow(df) > 0, "No data matches the current filters. Select at least one sentiment class or adjust the year range."))
     dir_df <- df %>%
       select(Sentiment, Price_Up, Price_Constant, Price_Down) %>%
       pivot_longer(cols = c("Price_Up", "Price_Constant", "Price_Down"),
@@ -1229,7 +1258,8 @@ server <- function(input, output, session) {
 
   # Fig 6: Sentiment over time
   output$fig6_plot <- renderPlotly({
-    df <- filtered_df(); req(df, nrow(df) > 0)
+    df <- filtered_df()
+    validate(need(!is.null(df) && nrow(df) > 0, "No data matches the current filters. Select at least one sentiment class or adjust the year range."))
     sent_year <- df %>%
       count(Year, Sentiment, name = "n") %>%
       group_by(Year) %>%
@@ -1258,7 +1288,8 @@ server <- function(input, output, session) {
 
   # Fig 7: Asset Comparison by sentiment
   output$fig7_plot <- renderPlotly({
-    df <- filtered_df(); req(df, nrow(df) > 0)
+    df <- filtered_df()
+    validate(need(!is.null(df) && nrow(df) > 0, "No data matches the current filters. Select at least one sentiment class or adjust the year range."))
     asset_df <- df %>%
       group_by(Sentiment) %>%
       summarise(AssetRate = mean(Asset_Comparison, na.rm = TRUE), .groups = "drop") %>%
@@ -1282,7 +1313,8 @@ server <- function(input, output, session) {
 
   # Fig 8: Direction rate by year
   output$fig8_plot <- renderPlotly({
-    df <- filtered_df(); req(df, nrow(df) > 0)
+    df <- filtered_df()
+    validate(need(!is.null(df) && nrow(df) > 0, "No data matches the current filters. Select at least one sentiment class or adjust the year range."))
     dir_yr <- df %>%
       group_by(Year) %>%
       summarise(
@@ -1310,13 +1342,15 @@ server <- function(input, output, session) {
 
   # Fig 9: Correlation heatmap
   output$fig9_plot <- renderPlotly({
-    df <- filtered_df(); req(df, nrow(df) > 0)
+    df <- filtered_df()
+    validate(need(!is.null(df) && nrow(df) > 0, "No data matches the current filters. Select at least one sentiment class or adjust the year range."))
     build_corr_plotly(df, "Fig 9 – Correlation Heatmap (Binary Indicators)", 430)
   })
 
   # Fig 10: 3-way facet (Sentiment x Direction x Info-type)
   output$fig10_plot <- renderPlotly({
-    df <- filtered_df(); req(df, nrow(df) > 0)
+    df <- filtered_df()
+    validate(need(!is.null(df) && nrow(df) > 0, "No data matches the current filters. Select at least one sentiment class or adjust the year range."))
     tri_df <- df %>%
       select(Sentiment, Price_Up, Price_Constant, Price_Down, Past_Info, Future_Info) %>%
       pivot_longer(cols = c("Price_Up", "Price_Constant", "Price_Down"),
@@ -1357,7 +1391,8 @@ server <- function(input, output, session) {
 
   # Fig 11: Annual stacked sentiment
   output$fig11_plot <- renderPlotly({
-    df <- filtered_df(); req(df, nrow(df) > 0)
+    df <- filtered_df()
+    validate(need(!is.null(df) && nrow(df) > 0, "No data matches the current filters. Select at least one sentiment class or adjust the year range."))
     stack_df <- df %>%
       count(Year, Sentiment, name = "Count") %>%
       mutate(
@@ -1381,7 +1416,8 @@ server <- function(input, output, session) {
 
   # Fig 12: Month x Sentiment heatmap
   output$fig12_plot <- renderPlotly({
-    df <- filtered_df(); req(df, nrow(df) > 0)
+    df <- filtered_df()
+    validate(need(!is.null(df) && nrow(df) > 0, "No data matches the current filters. Select at least one sentiment class or adjust the year range."))
     heat_df <- df %>%
       count(Sentiment, Month_Name, name = "n") %>%
       group_by(Sentiment) %>%
@@ -1398,6 +1434,7 @@ server <- function(input, output, session) {
       geom_text(aes(label = sprintf("%.1f%%", Prop * 100)), colour = "#111111", size = 3.1, fontface = "bold") +
       scale_fill_gradientn(colours = c("#f7fbff", "#6baed6", "#08519c"),
                            labels = percent_format(), name = "Share") +
+      scale_y_discrete(drop = TRUE) +
       labs(title = "Fig 12 – Month × Sentiment Heatmap (Row-Normalised)",
            x = "Month", y = "Sentiment") +
       dark_ggplot_theme()
@@ -1481,12 +1518,12 @@ server <- function(input, output, session) {
       c("FinBERT",                 "Raw headline text; NLP upper-bound benchmark for the task.")
     )
 
-    make_expanders <- function(items) {
+    make_finding_cards <- function(items) {
       lapply(items, function(x) {
-        tags$details(
-          class = "dark-expander",
-          tags$summary(x[1]),
-          tags$p(style = "margin:0;color:#ecf0f1;", x[2])
+        div(
+          class = "finding-card",
+          h4(x[1]),
+          tags$p(x[2])
         )
       })
     }
@@ -1506,21 +1543,21 @@ server <- function(input, output, session) {
           "Univariate",
           tags$br(),
           h3("Univariate Findings"),
-          make_expanders(uni_findings),
+          make_finding_cards(uni_findings),
           if (!is.null(df) && nrow(df) > 0) plotlyOutput("insights_pie_plot", height = "350px")
         ),
         tabPanel(
           "Bivariate",
           tags$br(),
           h3("Bivariate Findings"),
-          make_expanders(biv_findings),
+          make_finding_cards(biv_findings),
           if (!is.null(df) && nrow(df) > 0) styled_kable(corr_summary_tbl)
         ),
         tabPanel(
           "Multivariate",
           tags$br(),
           h3("Multivariate Findings"),
-          make_expanders(multi_findings),
+          make_finding_cards(multi_findings),
           h4("Correlation Summary Table"),
           styled_kable(corr_tbl)
         ),
@@ -1558,7 +1595,8 @@ server <- function(input, output, session) {
   }
 
   output$insights_pie_plot <- renderPlotly({
-    df <- filtered_df(); req(df, nrow(df) > 0)
+    df <- filtered_df()
+    validate(need(!is.null(df) && nrow(df) > 0, "No data matches the current filters. Select at least one sentiment class or adjust the year range."))
     sent_cnt <- df %>% count(Sentiment, name = "Count")
     cols <- unname(SENTIMENT_COLOURS[as.character(sent_cnt$Sentiment)])
 
