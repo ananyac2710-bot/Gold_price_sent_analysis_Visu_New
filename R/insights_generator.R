@@ -377,11 +377,18 @@ generate_dynamic_plot_notes <- function(df) {
   )
 
   # Fig 4
-  mo <- df %>% count(Month_Name, name = "n") %>% arrange(desc(n))
+  mo <- df %>%
+    count(Year, Month_Name, name = "n") %>%
+    group_by(Year) %>%
+    mutate(ann_pct = n / sum(n) * 100) %>%
+    ungroup() %>%
+    group_by(Month_Name) %>%
+    summarise(mean_pct = mean(ann_pct, na.rm = TRUE), total_n = sum(n), .groups = "drop") %>%
+    arrange(desc(mean_pct))
   fig4_note <- sprintf(
-    "Across selected years, the highest monthly volume is <span class='hl-gold'>%s (%s)</span> and lowest is <span class='hl-blue'>%s (%s)</span>.",
-    as.character(mo$Month_Name[1]), scales::comma(mo$n[1]),
-    as.character(mo$Month_Name[nrow(mo)]), scales::comma(mo$n[nrow(mo)])
+    "Controlling for annual volume, the highest mean annual share is <span class='hl-gold'>%s (%.2f%%/yr</span>, %s total) and lowest is <span class='hl-blue'>%s (%.2f%%/yr</span>, %s total).",
+    as.character(mo$Month_Name[1]), mo$mean_pct[1], scales::comma(mo$total_n[1]),
+    as.character(mo$Month_Name[nrow(mo)]), mo$mean_pct[nrow(mo)], scales::comma(mo$total_n[nrow(mo)])
   )
 
   # Fig 5

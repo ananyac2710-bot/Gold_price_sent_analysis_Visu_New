@@ -973,7 +973,7 @@ server <- function(input, output, session) {
         column(2, kpi_card_ui("Valid Headlines", total_n, yr_span)),
         column(2, kpi_card_ui("Positive Sentiment", pos_pct, "Bullish share")),
         column(3, kpi_card_ui("Negative Sentiment", neg_pct, "Bearish share")),
-        column(3, kpi_card_ui("Headline Label Match", pos_up, "Pos -> Price_Up (text)")),
+        column(3, kpi_card_ui("Positive Headlines Labelled Price Up", pos_up, "Text annotation share")),
         column(2, kpi_card_ui("Next-Day Market Acc", next_day_str, "Actual GC=F close"))
       ),
       fluidRow(
@@ -1378,14 +1378,31 @@ server <- function(input, output, session) {
   }
 
   make_fig4_gg <- function(df) {
-    monthly <- df %>% count(Month_Name, name = "Count") %>% arrange(Month_Name)
-    ggplot(monthly, aes(x = Month_Name, y = Count, group = 1)) +
+    monthly <- df %>%
+      count(Year, Month_Name, name = "Count") %>%
+      group_by(Year) %>%
+      mutate(Annual_Pct = Count / sum(Count) * 100) %>%
+      ungroup() %>%
+      group_by(Month_Name) %>%
+      summarise(
+        Mean_Pct  = mean(Annual_Pct, na.rm = TRUE),
+        Avg_Count = mean(Count, na.rm = TRUE),
+        Total_Cnt = sum(Count),
+        .groups   = "drop"
+      ) %>%
+      arrange(Month_Name)
+
+    ggplot(monthly, aes(x = Month_Name, y = Mean_Pct, group = 1)) +
       geom_area(fill = GOLD_AMBER, alpha = 0.18) +
       geom_line(colour = GOLD_AMBER, linewidth = 1.1) +
-      geom_point(aes(text = paste0("Month: ", Month_Name, "<br>Headlines: ", comma(Count))),
+      geom_point(aes(text = paste0("Month: ", Month_Name,
+                                   "<br>Mean Annual Share: ", sprintf("%.2f%%", Mean_Pct),
+                                   "<br>Avg Headlines/Yr: ", sprintf("%.1f", Avg_Count),
+                                   "<br>Total Headlines: ", comma(Total_Cnt))),
                  colour = "#c8960c", fill = GOLD_AMBER, shape = 21, size = 3.5, stroke = 1) +
-      scale_y_continuous(labels = comma) +
-      labs(title = "Fig 4 – Monthly Seasonality (Filtered)", x = "Month", y = "Headlines") +
+      scale_y_continuous(labels = function(x) sprintf("%.1f%%", x)) +
+      labs(title = "Fig 4 – Calendar Month Seasonality (Mean Annual Share %)",
+           x = "Month", y = "Mean Annual Share (%)") +
       dark_ggplot_theme()
   }
 
@@ -1401,11 +1418,15 @@ server <- function(input, output, session) {
       ungroup() %>%
       mutate(
         Direction = recode(Direction, "Price_Up" = "Up", "Price_Constant" = "Constant", "Price_Down" = "Down"),
-        tip = paste0("Sentiment: ", Sentiment, "<br>Direction: ", Direction, "<br>Share: ", sprintf("%.1f%%", Prop * 100))
+        dir_lbl   = ifelse(Prop >= 0.08, sprintf("%s %.0f%%", Direction, Prop * 100), ""),
+        tip       = paste0("Sentiment: ", Sentiment, "<br>Direction: ", Direction,
+                           "<br>Share: ", sprintf("%.1f%%", Prop * 100), "<br>N: ", comma(Count))
       )
     validate(need(nrow(dir_df) > 0, "No directional indicator flags found in the selected filters."))
     ggplot(dir_df, aes(x = Sentiment, y = Prop, fill = Direction, text = tip)) +
       geom_col(position = "stack", width = 0.65) +
+      geom_text(aes(label = dir_lbl), position = position_stack(vjust = 0.5),
+                colour = "#ffffff", size = 3.3, fontface = "bold") +
       scale_fill_manual(values = c("Up" = UP_GREEN, "Constant" = CONST_ORANGE, "Down" = DOWN_RED)) +
       scale_y_continuous(labels = percent_format()) +
       labs(title = "Fig 5 – Price Direction by Sentiment", x = "Sentiment", y = "Proportion", fill = "Direction") +
@@ -1419,17 +1440,25 @@ server <- function(input, output, session) {
       mutate(Prop = n / sum(n)) %>%
       ungroup() %>%
       mutate(
-        Sentiment_Label = str_to_title(as.character(Sentiment)),
-        tip = paste0("<b>", Sentiment, "</b><br>Year: ", Year, "<br>Share: ", sprintf("%.1f%%", Prop * 100))
+        Sentiment_Label = factor(str_to_title(as.character(Sentiment)),
+                                 levels = str_to_title(SENTIMENT_LEVELS)),
+        tip = paste0("<b>", Sentiment, "</b><br>Year: ", Year,
+                     "<br>Share: ", sprintf("%.1f%%", Prop * 100), "<br>N: ", comma(n))
       )
-    col_map <- setNames(unname(SENTIMENT_COLOURS), str_to_title(names(SENTIMENT_COLOURS)))
-    ggplot(sent_year, aes(x = Year, y = Prop, colour = Sentiment_Label, group = Sentiment_Label)) +
+    col_map   <- setNames(unname(SENTIMENT_COLOURS), str_to_title(names(SENTIMENT_COLOURS)))
+    shape_map <- c("Positive" = 16, "Neutral" = 15, "None" = 18, "Negative" = 17)
+    lty_map   <- c("Positive" = "solid", "Neutral" = "dashed", "None" = "dotted", "Negative" = "dotdash")
+    ggplot(sent_year, aes(x = Year, y = Prop, colour = Sentiment_Label,
+                          shape = Sentiment_Label, linetype = Sentiment_Label, group = Sentiment_Label)) +
       geom_line(linewidth = 1) +
-      geom_point(aes(text = tip), size = 2.2) +
+      geom_point(aes(text = tip), size = 2.5) +
       scale_colour_manual(values = col_map) +
+      scale_shape_manual(values = shape_map) +
+      scale_linetype_manual(values = lty_map) +
       scale_x_continuous(breaks = scales::pretty_breaks(n = 8)) +
       scale_y_continuous(labels = percent_format()) +
-      labs(title = "Fig 6 – Annual Sentiment Composition", x = "Year", y = "Proportion", colour = NULL) +
+      labs(title = "Fig 6 – Annual Sentiment Composition", x = "Year", y = "Proportion",
+           colour = NULL, shape = NULL, linetype = NULL) +
       dark_ggplot_theme()
   }
 
@@ -1457,14 +1486,21 @@ server <- function(input, output, session) {
                 Constant = mean(Price_Constant, na.rm = TRUE),
                 Down = mean(Price_Down, na.rm = TRUE), .groups = "drop") %>%
       pivot_longer(cols = c("Up", "Constant", "Down"), names_to = "Direction", values_to = "Rate") %>%
-      mutate(tip = paste0("Direction: ", Direction, "<br>Year: ", Year, "<br>Rate: ", sprintf("%.1f%%", Rate * 100)))
-    ggplot(dir_yr, aes(x = Year, y = Rate, colour = Direction, group = Direction)) +
+      mutate(
+        Direction = factor(Direction, levels = c("Up", "Constant", "Down")),
+        tip = paste0("Direction: ", Direction, "<br>Year: ", Year, "<br>Rate: ", sprintf("%.1f%%", Rate * 100))
+      )
+    ggplot(dir_yr, aes(x = Year, y = Rate, colour = Direction,
+                       shape = Direction, linetype = Direction, group = Direction)) +
       geom_line(linewidth = 1) +
-      geom_point(aes(text = tip), size = 2.2) +
+      geom_point(aes(text = tip), size = 2.5) +
       scale_colour_manual(values = c("Up" = UP_GREEN, "Constant" = CONST_ORANGE, "Down" = DOWN_RED)) +
+      scale_shape_manual(values = c("Up" = 17, "Constant" = 15, "Down" = 18)) +
+      scale_linetype_manual(values = c("Up" = "solid", "Constant" = "dashed", "Down" = "dotdash")) +
       scale_x_continuous(breaks = scales::pretty_breaks(n = 8)) +
       scale_y_continuous(labels = percent_format()) +
-      labs(title = "Fig 8 – Annual Price Direction Rate", x = "Year", y = "Rate (proportion)", colour = NULL) +
+      labs(title = "Fig 8 – Annual Price Direction Rate", x = "Year", y = "Rate (proportion)",
+           colour = NULL, shape = NULL, linetype = NULL) +
       dark_ggplot_theme()
   }
 
@@ -1579,30 +1615,54 @@ server <- function(input, output, session) {
   make_market_horizon_gg <- function(m_stats) {
     sum_df <- m_stats$ret_long %>%
       group_by(Sentiment, Horizon) %>%
-      summarise(Mean_Ret = mean(Return_Pct, na.rm = TRUE), N = n(), .groups = "drop") %>%
-      mutate(tip = paste0("Sentiment: ", Sentiment, "<br>Horizon: ", Horizon,
-                          "<br>Mean Return: ", sprintf("%+.3f%%", Mean_Ret), "<br>N: ", comma(N)))
+      summarise(
+        Mean_Ret = mean(Return_Pct, na.rm = TRUE),
+        N        = sum(!is.na(Return_Pct)),
+        SE       = ifelse(N > 1, stats::sd(Return_Pct, na.rm = TRUE) / sqrt(N), NA_real_),
+        CI95     = ifelse(!is.na(SE), 1.96 * SE, NA_real_),
+        CI_Low   = Mean_Ret - CI95,
+        CI_High  = Mean_Ret + CI95,
+        .groups  = "drop"
+      ) %>%
+      filter(N > 0) %>%
+      mutate(
+        ci_txt = ifelse(is.na(CI95), "N/A", sprintf("[%+.3f%%, %+.3f%%]", CI_Low, CI_High)),
+        tip = paste0("Sentiment: ", Sentiment, "<br>Horizon: ", Horizon,
+                     "<br>Mean Return: ", sprintf("%+.3f%%", Mean_Ret),
+                     "<br>95% CI: ", ci_txt,
+                     "<br>Valid N: ", comma(N))
+      )
     ggplot(sum_df, aes(x = Horizon, y = Mean_Ret, fill = Sentiment, text = tip)) +
       geom_hline(yintercept = 0, colour = "#7f8c8d", linetype = "dashed") +
-      geom_col(position = position_dodge(width = 0.75), width = 0.68) +
+      geom_col(position = position_dodge(width = 0.78), width = 0.7) +
+      geom_errorbar(aes(ymin = CI_Low, ymax = CI_High, group = Sentiment),
+                    position = position_dodge(width = 0.78), width = 0.24,
+                    colour = "#ecf0f1", linewidth = 0.55, na.rm = TRUE) +
       scale_fill_manual(values = SENTIMENT_COLOURS) +
-      labs(title = "Mean Realised COMEX Gold (GC=F) Return by Headline Sentiment & Horizon",
+      labs(title = "Mean Realised COMEX Gold (GC=F) Return by Sentiment & Horizon (with 95% CI)",
            x = "Return Horizon", y = "Mean Return (%)", fill = "Sentiment") +
       dark_ggplot_theme()
   }
 
   make_market_dist_gg <- function(m_stats) {
     sub_df <- m_stats$ret_long %>%
-      filter(Horizon %in% c("Same-Day", "1-Day Forward"),
-             as.character(Sentiment) %in% c("positive", "negative"))
+      filter(as.character(Sentiment) %in% c("positive", "negative"))
     validate(need(nrow(sub_df) > 10, "Insufficient matched positive/negative records for return distribution."))
+    n_lbl_df <- sub_df %>%
+      group_by(Horizon, Sentiment) %>%
+      summarise(N = sum(!is.na(Return_Pct)), Med = stats::median(Return_Pct, na.rm = TRUE), .groups = "drop")
+    y_top <- max(sub_df$Return_Pct, na.rm = TRUE)
     ggplot(sub_df, aes(x = Sentiment, y = Return_Pct, fill = Sentiment)) +
       geom_hline(yintercept = 0, colour = "#7f8c8d", linetype = "dashed") +
-      geom_boxplot(alpha = 0.8, outlier.alpha = 0.25, colour = "#ecf0f1") +
+      geom_boxplot(alpha = 0.82, outlier.alpha = 0.35, outlier.size = 1.4, colour = "#ecf0f1") +
+      geom_text(data = n_lbl_df,
+                aes(x = Sentiment, y = y_top * 1.06,
+                    label = sprintf("n=%s\nmed=%+.2f%%", comma(N), Med)),
+                inherit.aes = FALSE, colour = "#aab4be", size = 2.9, vjust = 0) +
       facet_wrap(~ Horizon, nrow = 1) +
       scale_fill_manual(values = SENTIMENT_COLOURS, guide = "none") +
-      coord_cartesian(ylim = c(-4.5, 4.5)) +
-      labs(title = "Same-Day vs. 1-Day Forward Gold Return Distribution (Positive vs. Negative)",
+      scale_y_continuous(expand = expansion(mult = c(0.06, 0.18))) +
+      labs(title = "Gold Return Distribution Across Horizons (Positive vs. Negative, Full Range)",
            x = "Headline Sentiment", y = "Return (%)") +
       dark_ggplot_theme() +
       theme(legend.position = "none")
@@ -1658,7 +1718,7 @@ server <- function(input, output, session) {
     if (is.null(ms)) return(plot_note_ui("No market return distribution available."))
     fmt_acc <- function(v) if (is.null(v) || is.na(v)) "N/A" else sprintf("%.1f%%", v)
     plot_note_ui(sprintf(
-      "Boxplots highlight why headline sentiment separates <span class='hl-blue'>Same-Day</span> moves (<span class='hl-gold'>%s</span> match) far more strongly than <span class='hl-amber'>Next-Day</span> forward moves (<span class='hl-gold'>%s</span> directional accuracy).",
+      "Full-range boxplots across all 4 horizons (Same-Day, 1d, 3d, 7d) show extreme tail returns and sample sizes directly, illustrating why sentiment separates <span class='hl-blue'>Same-Day</span> moves (<span class='hl-gold'>%s</span> match) far more strongly than <span class='hl-amber'>Next-Day</span> moves (<span class='hl-gold'>%s</span> directional accuracy).",
       fmt_acc(ms$same_day_acc), fmt_acc(ms$next_day_acc)
     ))
   })
