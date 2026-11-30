@@ -128,22 +128,22 @@ styled_kable <- function(df) {
   )
 }
 
-dark_ggplot_theme <- function(base_size = 12) {
+dark_ggplot_theme <- function(base_size = 13) {
   theme_minimal(base_size = base_size) +
     theme(
       text              = element_text(family = "sans", colour = "#ecf0f1"),
-      plot.title        = element_text(colour = "#ecf0f1", face = "bold", size = 14),
-      axis.title        = element_text(colour = "#ecf0f1", face = "bold", size = 11),
-      axis.text         = element_text(colour = "#aab4be", size = 10),
+      plot.title        = element_text(colour = "#ecf0f1", face = "bold", size = 15),
+      axis.title        = element_text(colour = "#ecf0f1", face = "bold", size = 12.5),
+      axis.text         = element_text(colour = "#aab4be", size = 11.5),
       panel.background  = element_rect(fill = "transparent", colour = NA),
       plot.background   = element_rect(fill = "transparent", colour = NA),
       panel.grid.major  = element_line(colour = "rgba(255,255,255,0.08)"),
       panel.grid.minor  = element_blank(),
       legend.background = element_rect(fill = "rgba(26,26,46,0.85)", colour = "#2c3e50"),
-      legend.text       = element_text(colour = "#ecf0f1", size = 10),
-      legend.title      = element_text(colour = "#ecf0f1", size = 10),
+      legend.text       = element_text(colour = "#ecf0f1", size = 11.5),
+      legend.title      = element_text(colour = "#ecf0f1", size = 11.5),
       strip.background  = element_rect(fill = "#16213e", colour = "#2c3e50"),
-      strip.text        = element_text(colour = "#e8b923", face = "bold", size = 10)
+      strip.text        = element_text(colour = "#e8b923", face = "bold", size = 11.5)
     )
 }
 
@@ -153,13 +153,13 @@ style_plotly <- function(p, height = 420) {
       height        = height,
       paper_bgcolor = "rgba(0,0,0,0)",
       plot_bgcolor  = "rgba(0,0,0,0)",
-      font          = list(family = "Inter, sans-serif", size = 12, color = "#ecf0f1"),
-      margin        = list(l = 50, r = 20, t = 55, b = 45),
+      font          = list(family = "Inter, sans-serif", size = 13.5, color = "#ecf0f1"),
+      margin        = list(l = 55, r = 20, t = 55, b = 45),
       legend        = list(
         bgcolor     = "rgba(26,26,46,0.85)",
         bordercolor = "#2c3e50",
         borderwidth = 1,
-        font        = list(size = 11, color = "#ecf0f1")
+        font        = list(size = 12.5, color = "#ecf0f1")
       ),
       xaxis = list(gridcolor = "rgba(255,255,255,0.08)", zeroline = FALSE),
       yaxis = list(gridcolor = "rgba(255,255,255,0.08)", zeroline = FALSE)
@@ -171,10 +171,21 @@ style_plotly <- function(p, height = 420) {
 custom_css <- HTML("
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
 
-html, body {
+html {
   background-color: #0f0f1a !important;
   color: #ecf0f1 !important;
   font-family: 'Inter', sans-serif !important;
+  font-size: 16px !important;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #0f0f1a !important;
+  color: #ecf0f1 !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 15.5px !important;
+  line-height: 1.6 !important;
   margin: 0;
   padding: 0;
 }
@@ -185,25 +196,26 @@ html, body {
 }
 
 .sidebar-panel {
-  width: 290px;
-  min-width: 290px;
+  width: 300px;
+  min-width: 300px;
   background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
   border-right: 1px solid #2c3e50;
   padding: 1.5rem 1.2rem;
   color: #bdc3c7;
+  font-size: 0.95rem;
   box-sizing: border-box;
 }
 
 .sidebar-panel h2 {
   color: #ecf0f1;
-  font-size: 1.4rem;
+  font-size: 1.55rem;
   font-weight: 700;
   margin-top: 0;
 }
 
 .sidebar-panel h3 {
   color: #ecf0f1;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   font-weight: 700;
 }
 
@@ -217,6 +229,17 @@ html, body {
   padding: 1.8rem 2.5rem;
   background-color: #0f0f1a;
   overflow-x: hidden;
+  font-size: 1rem;
+}
+.main-panel h3 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #ecf0f1;
+}
+.main-panel h4 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #ecf0f1;
 }
 
 /* Radio navigation styling */
@@ -274,22 +297,22 @@ html, body {
   box-shadow: 0 4px 15px rgba(232, 185, 35, 0.15);
 }
 .kpi-card .kpi-label {
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: #aab4be;
   margin-bottom: 0.4rem;
 }
 .kpi-card .kpi-value {
-  font-size: 2rem;
+  font-size: 2.15rem;
   font-weight: 700;
   color: #e8b923;
   line-height: 1.1;
 }
 .kpi-card .kpi-sub {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: #7f8c8d;
-  margin-top: 0.2rem;
+  margin-top: 0.25rem;
 }
 
 /* Metric box (Data Exploration Overview) */
@@ -301,18 +324,18 @@ html, body {
   margin-bottom: 0.8rem;
 }
 .metric-box .m-label {
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   color: #aab4be;
 }
 .metric-box .m-value {
-  font-size: 1.8rem;
+  font-size: 1.95rem;
   font-weight: 700;
   color: #ecf0f1;
 }
 
 /* Section header */
 .section-header {
-  font-size: 1.5rem;
+  font-size: 1.65rem;
   font-weight: 700;
   color: #e8b923;
   border-bottom: 2px solid #e8b923;
@@ -329,7 +352,7 @@ html, body {
   padding: 1rem 1.2rem;
   margin: 0.6rem 0;
   color: #ecf0f1;
-  font-size: 0.9rem;
+  font-size: 0.98rem;
 }
 
 /* Collapsible expander */
@@ -337,13 +360,14 @@ details.dark-expander {
   background: #16213e;
   border: 1px solid #2c3e50;
   border-radius: 10px;
-  padding: 0.8rem 1.2rem;
+  padding: 0.9rem 1.25rem;
   margin-bottom: 0.8rem;
+  font-size: 0.98rem;
 }
 details.dark-expander summary {
   cursor: pointer;
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 1.1rem;
   color: #ecf0f1;
   list-style: none;
 }
@@ -360,6 +384,7 @@ details.dark-expander[open] summary {
 .nav-tabs > li > a {
   color: #aab4be !important;
   font-weight: 600 !important;
+  font-size: 1rem !important;
   background: transparent !important;
   border: none !important;
 }
@@ -377,6 +402,7 @@ details.dark-expander[open] summary {
   width: 100%;
   background-color: #16213e !important;
   color: #ecf0f1 !important;
+  font-size: 0.95rem !important;
   border-collapse: collapse;
   border-radius: 8px;
   overflow: hidden;
@@ -386,18 +412,19 @@ details.dark-expander[open] summary {
   background-color: #1a1a2e !important;
   color: #e8b923 !important;
   border-bottom: 1px solid #2c3e50 !important;
-  padding: 0.6rem 0.8rem !important;
+  padding: 0.65rem 0.85rem !important;
   text-align: left;
 }
 .dark-table td {
   border-top: 1px solid #2c3e50 !important;
-  padding: 0.5rem 0.8rem !important;
+  padding: 0.55rem 0.85rem !important;
   color: #ecf0f1 !important;
 }
 
 /* DT dark styling */
 .dataTables_wrapper {
   color: #ecf0f1 !important;
+  font-size: 0.95rem !important;
 }
 table.dataTable {
   background-color: #16213e !important;
@@ -471,7 +498,7 @@ table.dataTable tbody tr:hover {
 }
 .fig-caption {
   color: #aab4be;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   margin-top: 0.5rem;
 }
 
@@ -510,11 +537,12 @@ ui <- fluidPage(
       ),
       tags$hr(),
       h3("Global Filters"),
-      tags$p(style = "font-size:0.8rem;color:#7f8c8d;", "Applied across all analysis pages"),
+      tags$p(style = "font-size:0.88rem;color:#7f8c8d;", "Applied across all analysis pages"),
       uiOutput("upload_ui"),
       uiOutput("filter_controls_ui"),
       tags$hr(),
       tags$small(
+        style = "font-size:0.86rem;line-height:1.5;display:block;",
         HTML("Dataset: <em>Sinha &amp; Khandait (2019)</em><br/>10,570 gold-market headlines · 2000–2019")
       )
     ),
@@ -525,7 +553,7 @@ ui <- fluidPage(
       uiOutput("page_content"),
       tags$hr(style = "border-color:#2c3e50;margin-top:2rem;"),
       div(
-        style = "text-align:center;color:#7f8c8d;font-size:0.78rem;padding-bottom:1rem;",
+        style = "text-align:center;color:#7f8c8d;font-size:0.88rem;padding-bottom:1rem;",
         HTML("Gold Market Sentiment Analysis Dashboard &nbsp;|&nbsp; Dataset: Sinha &amp; Khandait (2019) &nbsp;|&nbsp; Built with R, Shiny &amp; Plotly")
       )
     )
@@ -689,8 +717,8 @@ server <- function(input, output, session) {
     tagList(
       div(
         style = "text-align:center;padding:1.2rem 0 0.5rem;",
-        h1(style = "color:#e8b923;font-size:2.4rem;margin:0;font-weight:700;", "Gold Market Sentiment Analysis"),
-        p(style = "color:#aab4be;font-size:1.1rem;margin-top:0.3rem;", "A News-Driven Approach to Price Direction Prediction")
+        h1(style = "color:#e8b923;font-size:2.6rem;margin:0;font-weight:700;", "Gold Market Sentiment Analysis"),
+        p(style = "color:#aab4be;font-size:1.2rem;margin-top:0.35rem;", "A News-Driven Approach to Price Direction Prediction")
       ),
       tags$hr(style = "border-color:#2c3e50;"),
       tags$details(
@@ -754,10 +782,10 @@ server <- function(input, output, session) {
           column(
             3,
             div(
-              style = "background:#16213e;border:1px solid #2c3e50;border-radius:10px;padding:1rem;text-align:center;height:200px;display:flex;flex-direction:column;justify-content:center;margin-bottom:0.8rem;",
-              div(style = "font-size:2rem;color:#e8b923;font-weight:900;", m[[1]]),
-              div(style = "font-size:1rem;font-weight:700;color:#ecf0f1;margin:0.4rem 0;", m[[2]]),
-              div(style = "font-size:0.78rem;color:#aab4be;", m[[3]])
+              style = "background:#16213e;border:1px solid #2c3e50;border-radius:10px;padding:1.1rem;text-align:center;height:215px;display:flex;flex-direction:column;justify-content:center;margin-bottom:0.8rem;",
+              div(style = "font-size:2.2rem;color:#e8b923;font-weight:900;", m[[1]]),
+              div(style = "font-size:1.12rem;font-weight:700;color:#ecf0f1;margin:0.4rem 0;", m[[2]]),
+              div(style = "font-size:0.88rem;color:#aab4be;", m[[3]])
             )
           )
         })
@@ -902,7 +930,7 @@ server <- function(input, output, session) {
 
   output$table_caption_ui <- renderUI({
     out <- table_filtered_df()
-    tags$p(style = "color:#aab4be;font-size:0.85rem;margin-top:0.4rem;",
+    tags$p(style = "color:#aab4be;font-size:0.95rem;margin-top:0.4rem;",
            sprintf("Showing up to 500 of %s filtered rows.", comma(nrow(out))))
   })
 
@@ -1468,7 +1496,7 @@ server <- function(input, output, session) {
       div(
         style = "background:#16213e;border-radius:12px;padding:1.2rem 1.5rem;border:1px solid #2c3e50;margin-bottom:1rem;",
         tags$p(
-          style = "color:#aab4be;font-size:0.95rem;margin:0;",
+          style = "color:#aab4be;font-size:1.05rem;margin:0;",
           HTML("The EDA confirms that gold-market news sentiment is a <strong style=\"color:#e8b923;\">reliable proxy for price direction</strong>, validating the feasibility of an NLP-driven prediction model. All findings below are derived directly from the annotated dataset (Sinha &amp; Khandait, 2000–2019).")
         )
       ),
@@ -1515,8 +1543,8 @@ server <- function(input, output, session) {
               lapply(models, function(m) {
                 div(
                   style = "background:#1a1a2e;border:1px solid #2c3e50;border-radius:8px;padding:0.9rem 1rem;margin:0.5rem 0;",
-                  tags$strong(style = paste0("color:", GOLD_AMBER, ";"), m[1]),
-                  div(style = "color:#aab4be;font-size:0.85rem;margin-top:0.3rem;", m[2])
+                  tags$strong(style = paste0("color:", GOLD_AMBER, ";font-size:1.05rem;"), m[1]),
+                  div(style = "color:#aab4be;font-size:0.95rem;margin-top:0.35rem;", m[2])
                 )
               })
             )
