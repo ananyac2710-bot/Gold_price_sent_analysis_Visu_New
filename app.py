@@ -7,15 +7,17 @@ of the Gold Market Sentiment dataset (Sinha & Khandait, 2000–2019).
 Run:  streamlit run app.py
 """
 
+from __future__ import annotations   # enables X | Y type hints on Python 3.9
+
 import os
-import io
 import warnings
+from typing import Optional
+
 import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
-from plotly.subplots import make_subplots
 
 warnings.filterwarnings("ignore")
 
@@ -127,43 +129,55 @@ FUTURE_ORG   = "#e67e22"
 PLOTLY_TEMPLATE = "plotly_dark"
 
 # ── Data loader ───────────────────────────────────────────────────────────────
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_PATHS = [
-    os.path.join(os.path.dirname(__file__), "data", "gold-dataset-sinha-khandait.csv"),
-    os.path.join(os.path.dirname(__file__), "data", "gold_dataset.csv"),
-    r"C:\Users\user\Downloads\gold-dataset-sinha-khandait.csv (2)\gold-dataset-sinha-khandait.csv",
+    os.path.join(BASE_DIR, "data", "gold-dataset-sinha-khandait.csv"),
+    os.path.join(BASE_DIR, "data", "gold_dataset.csv"),
 ]
 
 REQUIRED_COLS = {
-    "Dates":                 "Date",
-    "Price.Direction.Up":    "Price_Up",
+    "Dates": "Date",
+    "Price Direction Up": "Price_Up",
+    "Price.Direction.Up": "Price_Up",
+    "Price Direction Constant": "Price_Constant",
     "Price.Direction.Constant": "Price_Constant",
-    "Price.Direction.Down":  "Price_Down",
-    "Asset.Comparision":     "Asset_Comparison",
-    "Past.Information":      "Past_Info",
-    "Future.Information":    "Future_Info",
-    "Price.Sentiment":       "Sentiment",
+    "Price Direction Down": "Price_Down",
+    "Price.Direction.Down": "Price_Down",
+    "Asset Comparision": "Asset_Comparison",
+    "Asset.Comparision": "Asset_Comparison",
+    "Asset Comparison": "Asset_Comparison",
+    "Past Information": "Past_Info",
+    "Past.Information": "Past_Info",
+    "Future Information": "Future_Info",
+    "Future.Information": "Future_Info",
+    "Price Sentiment": "Sentiment",
+    "Price.Sentiment": "Sentiment",
 }
 
+def _clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
+    """Standardise column names, parse dates, and derive temporal/sentiment fields."""
+    df = df.rename(columns=REQUIRED_COLS).copy()
+    df["Date"] = pd.to_datetime(df["Date"], dayfirst=True, errors="coerce")
+    df = df.dropna(subset=["Date"])
+    df["Year"] = df["Date"].dt.year
+    df["Month"] = df["Date"].dt.month
+    df["Month_Name"] = df["Date"].dt.strftime("%b")
+    df["Month_Num"] = df["Date"].dt.month
+    df["Sentiment"] = df["Sentiment"].astype(str).str.strip().str.lower()
+    df["Sentiment"] = pd.Categorical(
+        df["Sentiment"],
+        categories=["positive", "neutral", "none", "negative"],
+        ordered=False,
+    )
+    return df
+
+
 @st.cache_data(show_spinner=False)
-def load_data() -> pd.DataFrame | None:
+def load_data() -> Optional[pd.DataFrame]:
     """Load, clean, and cache the gold sentiment dataset."""
     for path in DATA_PATHS:
         if os.path.exists(path):
-            df = pd.read_csv(path)
-            df = df.rename(columns=REQUIRED_COLS)
-            df["Date"] = pd.to_datetime(df["Date"], dayfirst=True, errors="coerce")
-            df = df.dropna(subset=["Date"])
-            df["Year"]  = df["Date"].dt.year
-            df["Month"] = df["Date"].dt.month
-            df["Month_Name"] = df["Date"].dt.strftime("%b")
-            df["Month_Num"]  = df["Date"].dt.month
-            df["Sentiment"]  = df["Sentiment"].str.strip().str.lower()
-            df["Sentiment"]  = pd.Categorical(
-                df["Sentiment"],
-                categories=["positive", "neutral", "none", "negative"],
-                ordered=False
-            )
-            return df
+            return _clean_dataframe(pd.read_csv(path))
     return None
 
 
@@ -233,22 +247,42 @@ with st.sidebar:
     sent_filter   = None
 
     df_raw = load_data()
+    if df_raw is None:
+        uploaded_file = st.file_uploader("Upload Gold Sentiment CSV", type=["csv"])
+        if uploaded_file is not None:
+            try:
+                df_raw = _clean_dataframe(pd.read_csv(uploaded_file))
+            except Exception as exc:
+                st.error(f"Could not parse uploaded CSV: {exc}")
+                df_raw = None
+
     if df_raw is not None:
         year_min = int(df_raw["Year"].min())
         year_max = int(df_raw["Year"].max())
+        all_sentiments = ["positive", "neutral", "none", "negative"]
+
+        if "year_range" not in st.session_state:
+            st.session_state.year_range = (year_min, year_max)
+        if "sent_classes" not in st.session_state:
+            st.session_state.sent_classes = all_sentiments
+
+        if st.button("🔄 Reset Filters", width="stretch"):
+            st.session_state.year_range = (year_min, year_max)
+            st.session_state.sent_classes = all_sentiments
+            st.rerun()
+
         year_filter = st.slider(
             "Year range",
             min_value=year_min,
             max_value=year_max,
-            value=(year_min, year_max),
             step=1,
+            key="year_range",
         )
 
-        all_sentiments = ["positive", "neutral", "none", "negative"]
         sent_filter = st.multiselect(
             "Sentiment classes",
             all_sentiments,
-            default=all_sentiments,
+            key="sent_classes",
         )
         if not sent_filter:
             sent_filter = all_sentiments
@@ -262,7 +296,7 @@ with st.sidebar:
 
 
 # ── Apply global filters ───────────────────────────────────────────────────────
-def filtered_df() -> pd.DataFrame | None:
+def filtered_df() -> Optional[pd.DataFrame]:
     if df_raw is None:
         return None
     df = df_raw.copy()
@@ -332,7 +366,7 @@ complementary layers of EDA.
 **Key Events Captured**
 
 - 🔴 2008 Global Financial Crisis
-- 🟡 2011 Gold Price Peak (~\\$1,900/oz)
+- 🟡 2011 Gold Price Peak (~$1,900/oz)
 - 🔵 Post-2013 Bear Market
 - 📈 2016–2018 Volatility Period
             """)
@@ -342,13 +376,34 @@ complementary layers of EDA.
     # ── KPI Cards ─────────────────────────────────────────────────────────────
     section_header("📊 Key Performance Indicators")
 
+    df_kpi = filtered_df()
+    if df_kpi is not None and not df_kpi.empty:
+        total_n = f"{len(df_kpi):,}"
+        yr_span = f"{int(df_kpi['Year'].min())}–{int(df_kpi['Year'].max())}"
+        pos_pct = f"{(df_kpi['Sentiment'] == 'positive').mean() * 100:.1f}%"
+        neg_pct = f"{(df_kpi['Sentiment'] == 'negative').mean() * 100:.1f}%"
+        neu_pct = f"{(df_kpi['Sentiment'] == 'neutral').mean() * 100:.1f}%"
+        pos_sub = df_kpi[df_kpi["Sentiment"] == "positive"]
+        pos_up_val = f"{pos_sub['Price_Up'].mean() * 100:.1f}%" if not pos_sub.empty else "N/A"
+        fut_pct = f"{df_kpi['Future_Info'].mean() * 100:.1f}%"
+        past_pct = f"{df_kpi['Past_Info'].mean() * 100:.1f}%"
+        c_ud = df_kpi["Price_Up"].corr(df_kpi["Price_Down"])
+        c_pf = df_kpi["Past_Info"].corr(df_kpi["Future_Info"])
+        corr_ud = f"{c_ud:.2f}".replace("-", "−") if pd.notna(c_ud) else "N/A"
+        corr_pf = f"{c_pf:.3f}".replace("-", "−") if pd.notna(c_pf) else "N/A"
+    else:
+        total_n, yr_span = "10,570", "2000–2019"
+        pos_pct, neg_pct, neu_pct = "41.7%", "36.1%", "3.6%"
+        pos_up_val, fut_pct, past_pct = "100.0%", "3.0%", "97.0%"
+        corr_ud, corr_pf = "−0.61", "−0.998"
+
     kpi_cols = st.columns(5)
     kpis = [
-        ("Total Headlines",    "10,570",  "2000–2019"),
-        ("Positive Sentiment", "41.7%",   "Dominant class"),
-        ("Negative Sentiment", "36.1%",   "Second largest"),
-        ("Sentiment-Direction\nAlignment", "~85%", "Positive → Up"),
-        ("Future Info Cues",   "~3%",     "High-signal rarity"),
+        ("Total Headlines",    total_n,    yr_span),
+        ("Positive Sentiment", pos_pct,    "Bullish tone"),
+        ("Negative Sentiment", neg_pct,    "Bearish tone"),
+        ("Positive → Price Up", pos_up_val, "Headline alignment"),
+        ("Future Info Cues",   fut_pct,    "High-signal rarity"),
     ]
     for col, (label, value, sub) in zip(kpi_cols, kpis):
         with col:
@@ -358,10 +413,10 @@ complementary layers of EDA.
 
     kpi_cols2 = st.columns(4)
     kpis2 = [
-        ("Past Info Prevalence", "~97%",   "Near-universal feature"),
-        ("Neutral Headlines",    "3.6%",   "Rare class"),
-        ("Corr: Up↔Down",       "−0.61",  "Directional exclusivity"),
-        ("Corr: Past↔Future",   "−0.998", "Temporal exclusivity"),
+        ("Past Info Prevalence", past_pct, "Near-universal feature"),
+        ("Neutral Headlines",    neu_pct,  "Rare class"),
+        ("Corr: Up↔Down",       corr_ud,  "Directional exclusivity"),
+        ("Corr: Past↔Future",   corr_pf,  "Temporal exclusivity"),
     ]
     for col, (label, value, sub) in zip(kpi_cols2, kpis2):
         with col:
@@ -373,7 +428,7 @@ complementary layers of EDA.
     section_header("🖼️ EDA Figure Gallery")
     st.markdown("Static plots generated by the R analysis pipeline (`gold_eda_plots.R`).")
 
-    FIG_DIR = os.path.dirname(__file__)
+    FIG_DIR = BASE_DIR
     gallery_figs = [
         ("Fig01_Univariate_Sentiment_Distribution.png",  "Fig 1 – Sentiment Distribution"),
         ("Fig02_Univariate_Annual_Volume.png",           "Fig 2 – Annual Headline Volume"),
@@ -389,7 +444,7 @@ complementary layers of EDA.
             fpath = os.path.join(FIG_DIR, fname)
             with col:
                 if os.path.exists(fpath):
-                    st.image(fpath, caption=caption, use_container_width=True)
+                    st.image(fpath, caption=caption, width="stretch")
                 else:
                     st.info(f"Image not found: {fname}")
 
@@ -428,10 +483,12 @@ elif page == "🔍 Data Exploration":
         st.warning(
             "⚠️ **Dataset not found.**\n\n"
             "Please place `gold-dataset-sinha-khandait.csv` in the `data/` folder "
-            "inside this project directory, then refresh.\n\n"
-            "You can download the dataset from [Kaggle – Gold Dataset Sinha & Khandait]"
-            "(https://www.kaggle.com/datasets/sid321axn/gold-price-prediction-dataset)."
+            "or upload it from the sidebar."
         )
+        st.stop()
+
+    if df.empty:
+        st.warning("No data matches the current filters. Adjust the sidebar filters.")
         st.stop()
 
     # ── Dataset overview ───────────────────────────────────────────────────────
@@ -459,7 +516,7 @@ elif page == "🔍 Data Exploration":
             ("Future_Info",      "Binary 0/1", "Headline references future price outlook"),
             ("Sentiment",        "Categorical","Overall tone: positive/neutral/none/negative"),
         ], columns=["Variable", "Type", "Description"])
-        st.dataframe(var_dict, use_container_width=True, hide_index=True)
+        st.dataframe(var_dict, width="stretch", hide_index=True)
 
     with tab_stats:
         bin_cols = ["Price_Up", "Price_Constant", "Price_Down",
@@ -473,13 +530,13 @@ elif page == "🔍 Data Exploration":
             "Absent (0)":  [(df[c] == 0).sum() for c in present],
             "Rate (%)":    [round(df[c].mean() * 100, 2) for c in present],
         })
-        st.dataframe(prev, use_container_width=True, hide_index=True)
+        st.dataframe(prev, width="stretch", hide_index=True)
 
         st.markdown("#### Sentiment Class Counts")
         sent_cnt = df["Sentiment"].value_counts(dropna=False).reset_index()
         sent_cnt.columns = ["Sentiment", "Count"]
         sent_cnt["Percent"] = (sent_cnt["Count"] / len(df) * 100).round(2)
-        st.dataframe(sent_cnt, use_container_width=True, hide_index=True)
+        st.dataframe(sent_cnt, width="stretch", hide_index=True)
 
         if present:
             st.markdown("#### Correlation Matrix – Binary Indicators")
@@ -493,7 +550,7 @@ elif page == "🔍 Data Exploration":
                 title="Pearson Correlation – Binary Indicators",
             )
             fig_corr = fig_defaults(fig_corr, 420)
-            st.plotly_chart(fig_corr, use_container_width=True)
+            st.plotly_chart(fig_corr, width="stretch")
 
     with tab_table:
         st.markdown("#### Filtered Dataset")
@@ -510,7 +567,7 @@ elif page == "🔍 Data Exploration":
         if search and "News" in df_disp.columns:
             df_disp = df_disp[df_disp["News"].str.contains(search, case=False, na=False)]
 
-        st.dataframe(df_disp.head(500), use_container_width=True)
+        st.dataframe(df_disp.head(500), width="stretch")
         st.caption(f"Showing up to 500 of {len(df_disp):,} filtered rows.")
         st.download_button(
             "⬇️ Download filtered data (CSV)",
@@ -527,7 +584,7 @@ elif page == "🔍 Data Exploration":
             "Missing %": (df.isnull().mean() * 100).round(2).values,
             "Dtype": df.dtypes.astype(str).values,
         })
-        st.dataframe(miss, use_container_width=True, hide_index=True)
+        st.dataframe(miss, width="stretch", hide_index=True)
         total_missing = miss["Missing"].sum()
         if total_missing == 0:
             st.success("✅ No missing values detected in the filtered dataset.")
@@ -585,7 +642,7 @@ elif page == "📊 Analysis & Visualisations":
             fig1.update_traces(textposition="outside")
             fig1.update_layout(showlegend=False)
             fig1 = fig_defaults(fig1)
-            st.plotly_chart(fig1, use_container_width=True)
+            st.plotly_chart(fig1, width="stretch")
             insight_box("Positive (41.7%) and negative (36.1%) sentiments dominate, "
                         "while neutral headlines are rare (3.6%).")
 
@@ -621,7 +678,7 @@ elif page == "📊 Analysis & Visualisations":
                 xaxis=dict(tickmode="linear", dtick=2),
             )
             fig2 = fig_defaults(fig2)
-            st.plotly_chart(fig2, use_container_width=True)
+            st.plotly_chart(fig2, width="stretch")
             insight_box("Coverage spikes after 2015 and peaks in 2017 (>2,000 headlines). "
                         "GFC (2008) and gold peak (2011) are annotated.")
 
@@ -661,7 +718,7 @@ elif page == "📊 Analysis & Visualisations":
                 yaxis_title=None,
             )
             fig3 = fig_defaults(fig3)
-            st.plotly_chart(fig3, use_container_width=True)
+            st.plotly_chart(fig3, width="stretch")
             insight_box("Past Information is present in ~97% of all headlines — "
                         "near-universal. Future Information appears in only ~3%.")
 
@@ -691,7 +748,7 @@ elif page == "📊 Analysis & Visualisations":
                 yaxis_title="Headlines",
             )
             fig4 = fig_defaults(fig4)
-            st.plotly_chart(fig4, use_container_width=True)
+            st.plotly_chart(fig4, width="stretch")
             insight_box("No strong single-month peak — gold news is distributed fairly "
                         "evenly across the calendar year.")
 
@@ -709,39 +766,44 @@ elif page == "📊 Analysis & Visualisations":
                         if c in df.columns}
 
             if dir_cols:
+                dir_key_list = list(dir_cols.keys())
                 dir_long = []
-                for s in df["Sentiment"].unique():
+                for s in df["Sentiment"].dropna().unique():
                     sub = df[df["Sentiment"] == s]
+                    total = sub[dir_key_list].sum().sum()
+                    if total == 0:
+                        continue
                     for col_name, label in dir_cols.items():
                         flag = sub[col_name].sum()
-                        total = sub[dir_cols.keys()].sum().sum()
                         dir_long.append({
-                            "Sentiment": s,
+                            "Sentiment": str(s),
                             "Direction": label,
                             "Count": flag,
-                            "Prop": flag / sub[list(dir_cols.keys())].sum().sum() if total > 0 else 0,
+                            "Prop": flag / total,
                         })
                 dir_df = pd.DataFrame(dir_long)
 
-                fig5 = px.bar(
-                    dir_df,
-                    x="Sentiment", y="Prop", color="Direction",
-                    barmode="stack",
-                    color_discrete_map={"Up": UP_GREEN, "Constant": CONST_ORANGE, "Down": DOWN_RED},
-                    title="Fig 5 – Price Direction by Sentiment",
-                    labels={"Prop": "Proportion"},
-                    text=dir_df["Prop"].apply(lambda v: f"{v*100:.0f}%"),
-                )
-                fig5.update_traces(textposition="inside")
-                fig5 = fig_defaults(fig5)
-                st.plotly_chart(fig5, use_container_width=True)
-                insight_box("Positive headlines → Price Up in ~85% of cases. "
-                            "Negative headlines → Price Down in ~83% of cases.")
+                if not dir_df.empty:
+                    fig5 = px.bar(
+                        dir_df,
+                        x="Sentiment", y="Prop", color="Direction",
+                        barmode="stack",
+                        color_discrete_map={"Up": UP_GREEN, "Constant": CONST_ORANGE, "Down": DOWN_RED},
+                        title="Fig 5 – Price Direction by Sentiment",
+                        labels={"Prop": "Proportion"},
+                        text=dir_df["Prop"].apply(lambda v: f"{v*100:.0f}%"),
+                    )
+                    fig5.update_traces(textposition="inside")
+                    fig5 = fig_defaults(fig5)
+                    st.plotly_chart(fig5, width="stretch")
+                    insight_box("Positive and negative headlines align strongly with their respective directional cues.")
+                else:
+                    st.info("No directional indicator flags found in the selected sentiment filter.")
 
         # Fig 6: Sentiment over time
         with col2:
             sent_year = (
-                df.groupby(["Year","Sentiment"]).size().reset_index(name="n")
+                df.groupby(["Year", "Sentiment"], observed=True).size().reset_index(name="n")
             )
             totals = sent_year.groupby("Year")["n"].transform("sum")
             sent_year["Prop"] = sent_year["n"] / totals
@@ -768,7 +830,7 @@ elif page == "📊 Analysis & Visualisations":
                 legend=dict(orientation="h", y=-0.2),
             )
             fig6 = fig_defaults(fig6)
-            st.plotly_chart(fig6, use_container_width=True)
+            st.plotly_chart(fig6, width="stretch")
             insight_box("A clear structural break after 2013: negative sentiment "
                         "became persistently dominant as the gold bear market set in.")
 
@@ -778,7 +840,7 @@ elif page == "📊 Analysis & Visualisations":
         with col3:
             if "Asset_Comparison" in df.columns:
                 asset_df = (
-                    df.groupby("Sentiment")["Asset_Comparison"]
+                    df.groupby("Sentiment", observed=True)["Asset_Comparison"]
                     .mean()
                     .reset_index()
                 )
@@ -796,7 +858,7 @@ elif page == "📊 Analysis & Visualisations":
                 fig7.update_traces(textposition="outside")
                 fig7.update_layout(showlegend=False, yaxis_tickformat=".0%")
                 fig7 = fig_defaults(fig7)
-                st.plotly_chart(fig7, use_container_width=True)
+                st.plotly_chart(fig7, width="stretch")
                 insight_box("Asset Comparison is slightly more prevalent in neutral/none headlines "
                             "— comparative framing dilutes directional clarity.")
 
@@ -831,7 +893,7 @@ elif page == "📊 Analysis & Visualisations":
                     legend=dict(orientation="h", y=-0.2),
                 )
                 fig8 = fig_defaults(fig8)
-                st.plotly_chart(fig8, use_container_width=True)
+                st.plotly_chart(fig8, width="stretch")
                 insight_box("Price-Down cues rose sharply after 2013, echoing the gold bear market. "
                             "Price-Up cues declined correspondingly.")
 
@@ -866,7 +928,7 @@ elif page == "📊 Analysis & Visualisations":
                     title="Fig 9 – Correlation Heatmap (Binary Indicators)",
                 )
                 fig9 = fig_defaults(fig9, 430)
-                st.plotly_chart(fig9, use_container_width=True)
+                st.plotly_chart(fig9, width="stretch")
                 insight_box("Past↔Future Info correlation: −0.998 (mutually exclusive). "
                             "Price Up↔Down: −0.61 (largely non-overlapping).")
 
@@ -875,7 +937,7 @@ elif page == "📊 Analysis & Visualisations":
             needed = ["Price_Up","Price_Constant","Price_Down","Past_Info","Future_Info"]
             if all(c in df.columns for c in needed):
                 rows = []
-                for sent, grp in df.groupby("Sentiment"):
+                for sent, grp in df.groupby("Sentiment", observed=True):
                     for d_col, d_lbl in [("Price_Up","Up"),("Price_Constant","Const."),
                                           ("Price_Down","Down")]:
                         sub = grp[grp[d_col] == 1]
@@ -891,32 +953,35 @@ elif page == "📊 Analysis & Visualisations":
                             })
                 tri_df = pd.DataFrame(rows)
 
-                fig10 = px.bar(
-                    tri_df,
-                    x="Direction", y="Rate", color="InfoType", barmode="group",
-                    facet_col="Sentiment",
-                    color_discrete_map={
-                        "Past Information": PAST_BLUE,
-                        "Future Information": FUTURE_ORG,
-                    },
-                    title="Fig 10 – Info Time-Horizon × Direction × Sentiment",
-                    labels={"Rate": "Proportion with Info Cue"},
-                )
-                fig10.update_layout(
-                    yaxis_tickformat=".0%",
-                    legend=dict(orientation="h", y=-0.25),
-                )
-                fig10 = fig_defaults(fig10, 430)
-                st.plotly_chart(fig10, use_container_width=True)
-                insight_box("Future Information cues concentrate in positive, upward-direction "
-                            "headlines — a rare but high-discriminatory predictor.")
+                if not tri_df.empty:
+                    fig10 = px.bar(
+                        tri_df,
+                        x="Direction", y="Rate", color="InfoType", barmode="group",
+                        facet_col="Sentiment",
+                        color_discrete_map={
+                            "Past Information": PAST_BLUE,
+                            "Future Information": FUTURE_ORG,
+                        },
+                        title="Fig 10 – Info Time-Horizon × Direction × Sentiment",
+                        labels={"Rate": "Proportion with Info Cue"},
+                    )
+                    fig10.update_layout(
+                        yaxis_tickformat=".0%",
+                        legend=dict(orientation="h", y=-0.25),
+                    )
+                    fig10 = fig_defaults(fig10, 430)
+                    st.plotly_chart(fig10, width="stretch")
+                    insight_box("Future Information cues concentrate in positive, upward-direction "
+                                "headlines — a rare but high-discriminatory predictor.")
+                else:
+                    st.info("No directional cues present in the current filter selection.")
 
         # Fig 11: Annual stacked sentiment
         st.markdown("---")
         col3, col4 = st.columns(2)
 
         with col3:
-            stack_df = df.groupby(["Year","Sentiment"]).size().reset_index(name="Count")
+            stack_df = df.groupby(["Year", "Sentiment"], observed=True).size().reset_index(name="Count")
             fig11 = px.bar(
                 stack_df,
                 x="Count", y="Year", color="Sentiment", barmode="stack",
@@ -930,18 +995,18 @@ elif page == "📊 Analysis & Visualisations":
                 yaxis=dict(type="category"),
             )
             fig11 = fig_defaults(fig11, 500)
-            st.plotly_chart(fig11, use_container_width=True)
+            st.plotly_chart(fig11, width="stretch")
 
         # Fig 12: Month × Sentiment heatmap
         with col4:
             month_order = ["Jan","Feb","Mar","Apr","May","Jun",
                            "Jul","Aug","Sep","Oct","Nov","Dec"]
             heat_df = (
-                df.groupby(["Sentiment","Month_Name"])
+                df.groupby(["Sentiment", "Month_Name"], observed=True)
                 .size()
                 .reset_index(name="n")
             )
-            totals_sent = heat_df.groupby("Sentiment")["n"].transform("sum")
+            totals_sent = heat_df.groupby("Sentiment", observed=True)["n"].transform("sum")
             heat_df["Prop"] = heat_df["n"] / totals_sent
             heat_pivot = heat_df.pivot(
                 index="Sentiment", columns="Month_Name", values="Prop"
@@ -959,7 +1024,7 @@ elif page == "📊 Analysis & Visualisations":
                 title="Fig 12 – Month × Sentiment Heatmap (Row-Normalised)",
             )
             fig12 = fig_defaults(fig12, 350)
-            st.plotly_chart(fig12, use_container_width=True)
+            st.plotly_chart(fig12, width="stretch")
             insight_box("No single month is dramatically more sentiment-shifted; "
                         "seasonal patterns are subtle across the 20-year span.")
 
@@ -1026,7 +1091,7 @@ elif page == "📈 Insights & Conclusions":
                 hole=0.42,
             )
             fig_s = fig_defaults(fig_s, 350)
-            st.plotly_chart(fig_s, use_container_width=True)
+            st.plotly_chart(fig_s, width="stretch")
 
     with tab_biv_r:
         st.markdown("### Bivariate Findings")
@@ -1063,7 +1128,7 @@ elif page == "📈 Insights & Conclusions":
                     "Comparative framing → ambiguity",
                 ]
             })
-            st.dataframe(corr_summary, use_container_width=True, hide_index=True)
+            st.dataframe(corr_summary, width="stretch", hide_index=True)
 
     with tab_multi_r:
         st.markdown("### Multivariate Findings")
@@ -1098,7 +1163,7 @@ elif page == "📈 Insights & Conclusions":
                 "Moderate — Constant dilutes Down signal",
             ]
         })
-        st.dataframe(corr_tbl, use_container_width=True, hide_index=True)
+        st.dataframe(corr_tbl, width="stretch", hide_index=True)
 
     with tab_implications:
         st.markdown("### Practical Implications & Future Work")
