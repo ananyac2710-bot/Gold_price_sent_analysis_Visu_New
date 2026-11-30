@@ -93,7 +93,7 @@ dark_ggplot_theme <- function(base_size = 13) {
   theme_minimal(base_size = base_size) +
     theme(
       text              = element_text(family = "sans", colour = "#ecf0f1"),
-      plot.title        = element_text(colour = "#ecf0f1", face = "bold", size = 15),
+      plot.title        = element_text(colour = "#ecf0f1", face = "bold", size = 15, margin = margin(b = 14)),
       axis.title        = element_text(colour = "#ecf0f1", face = "bold", size = 12.5),
       axis.text         = element_text(colour = "#aab4be", size = 11.5),
       panel.background  = element_rect(fill = "transparent", colour = NA),
@@ -108,14 +108,15 @@ dark_ggplot_theme <- function(base_size = 13) {
     )
 }
 
-style_plotly <- function(p, height = 420) {
+style_plotly <- function(p, height = 420, top_margin = 62) {
   p %>%
     layout(
       height        = height,
       paper_bgcolor = "rgba(0,0,0,0)",
       plot_bgcolor  = "rgba(0,0,0,0)",
       font          = list(family = "Inter, sans-serif", size = 13.5, color = "#ecf0f1"),
-      margin        = list(l = 55, r = 20, t = 55, b = 45),
+      title         = list(y = 0.96, yanchor = "top"),
+      margin        = list(l = 55, r = 20, t = top_margin, b = 45),
       legend        = list(
         bgcolor     = "rgba(26,26,46,0.85)",
         bordercolor = "#2c3e50",
@@ -1187,8 +1188,8 @@ server <- function(input, output, session) {
           tags$br(),
           h3("Multivariate Analysis"),
           fluidRow(
-            column(6, plotlyOutput("fig9_plot", height = "430px"), chart_card_footer("fig9_note", "dl_fig9")),
-            column(6, plotlyOutput("fig10_plot", height = "430px"), chart_card_footer("fig10_note", "dl_fig10"))
+            column(6, plotlyOutput("fig9_plot", height = "450px"), chart_card_footer("fig9_note", "dl_fig9")),
+            column(6, plotlyOutput("fig10_plot", height = "450px"), chart_card_footer("fig10_note", "dl_fig10"))
           ),
           tags$hr(style = "border-color:#2c3e50;"),
           fluidRow(
@@ -1209,7 +1210,7 @@ server <- function(input, output, session) {
                    chart_card_footer("market_horizon_note", "dl_market_horizon"))
           ),
           fluidRow(
-            column(12, plotlyOutput("market_dist_plot", height = "420px"),
+            column(12, plotlyOutput("market_dist_plot", height = "440px"),
                    chart_card_footer("market_dist_note", "dl_market_dist"))
           ),
           tags$hr(style = "border-color:#2c3e50;"),
@@ -1471,7 +1472,7 @@ server <- function(input, output, session) {
   )
   fig_heights <- c(fig1 = 420, fig2 = 420, fig3 = 420, fig4 = 420,
                    fig5 = 420, fig6 = 420, fig7 = 420, fig8 = 420,
-                   fig9 = 430, fig10 = 430, fig11 = 480, fig12 = 420)
+                   fig9 = 450, fig10 = 450, fig11 = 480, fig12 = 420)
   fig_bottom_legend <- c("fig6", "fig8", "fig10", "fig11")
 
   for (nm in names(fig_builders)) {
@@ -1479,6 +1480,7 @@ server <- function(input, output, session) {
       key <- nm
       builder <- fig_builders[[key]]
       h <- fig_heights[[key]]
+      t_mar <- if (key == "fig10") 92 else 62
       output[[paste0(key, "_plot")]] <- renderPlotly({
         df <- filtered_df()
         validate(need(!is.null(df) && nrow(df) > 0,
@@ -1487,7 +1489,7 @@ server <- function(input, output, session) {
         if (key %in% fig_bottom_legend) {
           p <- p %>% layout(legend = list(orientation = "h", y = -0.22))
         }
-        style_plotly(p, h)
+        style_plotly(p, h, top_margin = t_mar)
       })
 
       output[[paste0("dl_", key)]] <- downloadHandler(
@@ -1544,7 +1546,7 @@ server <- function(input, output, session) {
   output$market_dist_plot <- renderPlotly({
     ms <- filtered_market_stats()
     validate(need(!is.null(ms), "No headlines could be matched with historical gold prices for the active filter."))
-    ggplotly(make_market_dist_gg(ms)) %>% style_plotly(420)
+    ggplotly(make_market_dist_gg(ms)) %>% style_plotly(440, top_margin = 92)
   })
 
   output$dl_market_horizon <- downloadHandler(
