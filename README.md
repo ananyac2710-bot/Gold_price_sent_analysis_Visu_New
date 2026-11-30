@@ -1,11 +1,11 @@
-# Gold Market Sentiment Analysis – Interactive Dashboard
+# Gold Market Sentiment Analysis - Interactive Dashboard
 
 > **A News-Driven Approach to Gold Price Direction Prediction**  
-> Interactive Streamlit web application built on the [Gold Market Sentiment dataset](https://www.kaggle.com/datasets/sid321axn/gold-price-prediction-dataset) (Sinha & Khandait, 2000–2019).
+> Interactive web dashboard available in both **Python / Streamlit (`app.py`)** and **R / Shiny (`app.R`)**, built on the [Gold Market Sentiment dataset](https://www.kaggle.com/datasets/sid321axn/gold-price-prediction-dataset) (Sinha & Khandait, 2000-2019).
 
 ---
 
-## 📌 Project Overview
+## Project Overview
 
 This project investigates whether **headline semantics** — sentiment polarity, information time-horizon, and comparative asset framing — can reliably predict short-term gold price direction. The dashboard presents a comprehensive three-stage Exploratory Data Analysis (EDA) across 10,570 annotated financial news headlines spanning February 2000 to February 2019.
 
@@ -16,25 +16,26 @@ This project investigates whether **headline semantics** — sentiment polarity,
 | Total Headlines | 10,570 |
 | Positive Sentiment | 41.7% |
 | Negative Sentiment | 36.1% |
-| Sentiment–Direction Alignment | ~85% (Positive→Up), ~83% (Negative→Down) |
-| Future Information Prevalence | ~3% (high-signal rarity) |
-| Past Info ↔ Future Info Correlation | −0.998 (mutually exclusive) |
-| Price Up ↔ Price Down Correlation | −0.61 (directional exclusivity) |
+| Future Information Prevalence | 3.0% (high-signal rarity) |
+| Past Information Prevalence | 97.0% |
+| Past Info <-> Future Info Correlation | -0.998 (mutually exclusive) |
+| Price Up <-> Price Down Correlation | -0.61 (directional exclusivity) |
 
 ---
 
-## 🗂️ Project Structure
+## Project Structure
 
 ```
 Visu/
-├── app.py                          # Main Streamlit application
+├── app.py                          # Main Streamlit application (Python)
+├── app.R                           # Equivalent Shiny application (R)
 ├── requirements.txt                # Python dependencies
-├── README.md                       # This file
+├── README.md                       # Project documentation
 ├── .gitignore                      # Git exclusions
 ├── .streamlit/
-│   └── config.toml                 # Streamlit theme & server config
+│   └── config.toml                 # Streamlit theme configuration
 ├── data/
-│   └── gold-dataset-sinha-khandait.csv   # Dataset (download separately — see below)
+│   └── gold-dataset-sinha-khandait.csv   # Dataset (10,570 headlines)
 ├── gold_eda_plots.R                # R script that generated static EDA figures
 ├── gold_proposal.tex               # LaTeX project proposal
 ├── gold_proposal_pdf.Rmd           # R Markdown version of the proposal
@@ -55,66 +56,54 @@ Visu/
 
 ---
 
-## ⚙️ Setup & Installation
+## Setup & Installation
 
-### Prerequisites
-
-- Python 3.9 or later
-- pip
-
-### 1. Clone the Repository
-
-```bash
-git clone <your-repository-url>
-cd Visu
-```
-
-### 2. Install Dependencies
+### Option A: Python / Streamlit (`app.py`)
 
 ```bash
 pip install -r requirements.txt
-```
-
-### 3. Add the Dataset
-
-Download the dataset from Kaggle:
-
-👉 [Gold Dataset – Sinha & Khandait (Kaggle)](https://www.kaggle.com/datasets/sid321axn/gold-price-prediction-dataset)
-
-Place the CSV file at:
-
-```
-data/gold-dataset-sinha-khandait.csv
-```
-
-The app will also check the original R-script path as a fallback.
-
-### 4. Run the Dashboard
-
-```bash
 streamlit run app.py
 ```
 
-The app opens at **http://localhost:8501**
+The app opens at **http://localhost:8501**.
+
+### Option B: R / Shiny (`app.R`)
+
+Install the required R packages:
+
+```r
+install.packages(c(
+  "shiny", "tidyverse", "ggplot2", "scales", "gridExtra",
+  "corrplot", "GGally", "plotly", "rmarkdown", "knitr", "kableExtra", "DT", "lubridate"
+))
+```
+
+Run the Shiny app:
+
+```bash
+Rscript -e "shiny::runApp('app.R', port = 8502, launch.browser = TRUE)"
+```
+
+The dataset is bundled at `data/gold-dataset-sinha-khandait.csv`, and both `app.py` and `app.R` also support uploading a CSV directly from the sidebar if needed.
 
 ---
 
-## 📊 Dashboard Pages
+## Dashboard Pages
 
-### 🏠 Home / Overview
+### Home / Overview
 - Project title, objective, and problem statement
-- KPI cards with key metrics from the analysis
+- KPI cards with key metrics computed from the dataset
 - EDA figure gallery (static R-generated plots)
 - Methodology summary
 
-### 🔍 Data Exploration
+### Data Exploration
 - Dataset dimensions and variable dictionary
-- Interactive filterable data table with keyword search
+- Interactive filterable data table with keyword search and CSV export
 - Descriptive statistics for all variables
 - Missing value analysis
 - Interactive Pearson correlation heatmap
 
-### 📊 Analysis & Visualisations
+### Analysis & Visualisations
 
 **Univariate:**
 - Sentiment distribution (bar chart)
@@ -130,11 +119,11 @@ The app opens at **http://localhost:8501**
 
 **Multivariate:**
 - Correlation heatmap of binary indicators
-- Three-way facet: sentiment × direction × info time-horizon
+- Three-way facet: sentiment x direction x info time-horizon
 - Annual stacked sentiment bar
-- Month × sentiment heatmap
+- Month x sentiment heatmap
 
-### 📈 Insights & Conclusions
+### Insights & Conclusions
 - Structured findings from all three EDA stages
 - Practical implications for modelling
 - Future work: Logistic Regression, Random Forest/XGBoost, LSTM, FinBERT
@@ -142,37 +131,31 @@ The app opens at **http://localhost:8501**
 
 ---
 
-## 🌐 Deploy on Streamlit Community Cloud
+## Deploy on Streamlit Community Cloud
 
-1. Push this repository to GitHub (make sure the `data/` folder with the CSV is included, **or** document clearly that users must supply it).
+1. Push this repository to GitHub (the `data/` CSV is already included).
 2. Go to [share.streamlit.io](https://share.streamlit.io) and sign in.
-3. Click **New app** → select your repository, branch `main`, and set the main file path to `app.py`.
+3. Click **New app** -> select your repository, branch `main`, and set the main file path to `app.py`.
 4. Click **Deploy**.
-
-> **Note on the dataset:** If you cannot commit the CSV to GitHub (file size / licensing), use Streamlit Secrets or load from an external URL. Update `DATA_PATHS` in `app.py` accordingly.
 
 ---
 
-## 📚 Data Source
+## Data Source
 
 **Gold Market Sentiment Dataset**  
 Sinha, N. & Khandait, T. (2019).  
-Annotated corpus of 10,570 gold-market headlines from MarketWatch, spanning February 2000 – February 2019.  
+Annotated corpus of 10,570 gold-market headlines from MarketWatch, spanning February 2000 - February 2019.  
 Available at: [Kaggle](https://www.kaggle.com/datasets/sid321axn/gold-price-prediction-dataset)
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Tool | Purpose |
 |---|---|
-| **Python 3.x** | Core language |
-| **Streamlit** | Web application framework |
+| **Python / Streamlit** | Web application framework (`app.py`) |
+| **R / Shiny** | Web application framework (`app.R`) |
+| **tidyverse / ggplot2 / scales / gridExtra** | Data wrangling & static/layered plots |
+| **corrplot / GGally** | Correlation & multivariate analysis |
 | **Plotly** | Interactive visualisations |
-| **Pandas** | Data manipulation |
-| **NumPy** | Numerical operations |
-| **R / ggplot2** | Static EDA figures (source: `gold_eda_plots.R`) |
-
----
-
-*Dashboard built with Streamlit & Plotly · Proposal compiled with R Markdown and LaTeX*
+| **R Markdown / knitr / kableExtra** | Reporting & formatted tables |
