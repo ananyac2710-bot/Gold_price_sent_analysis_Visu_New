@@ -175,14 +175,17 @@ generate_dynamic_insights <- function(df, market_stats = NULL) {
   if (!is.null(market_stats) && !is.null(market_stats$sig_tests)) {
     sd_row <- market_stats$sig_tests %>% filter(Horizon == "Same-Day")
     nd_row <- market_stats$sig_tests %>% filter(Horizon == "1-Day Forward")
+    fmt_pp <- function(v) if (length(v) == 0 || is.na(v[1])) "N/A" else sprintf("%+.3f pp", v[1])
+    fmt_pv <- function(v) if (length(v) == 0 || is.na(v[1])) "N/A" else as.character(v[1])
+    acc_str <- if (is.null(market_stats$next_day_acc) || is.na(market_stats$next_day_acc)) "N/A" else sprintf("%.1f%%", market_stats$next_day_acc)
     biv_findings[[4]] <- c(
       "Observed Market Returns: Same-Day vs. Next-Day",
       sprintf(
-        "Joined against <span class='hl-gold'>%s</span> historical trading days, positive vs. negative headlines differ by <span class='hl-gold'>%+.3f pp</span> on the <span class='hl-blue'>same day</span> (t p = <span class='hl-gold'>%s</span>), whereas the <span class='hl-amber'>1-day forward</span> spread is <span class='hl-gold'>%+.3f pp</span> (t p = <span class='hl-gold'>%s</span>; next-day directional accuracy: <span class='hl-gold'>%.1f%%</span>).",
+        "Joined against <span class='hl-gold'>%s</span> historical trading days, positive vs. negative headlines differ by <span class='hl-gold'>%s</span> on the <span class='hl-blue'>same day</span> (t p = <span class='hl-gold'>%s</span>), whereas the <span class='hl-amber'>1-day forward</span> spread is <span class='hl-gold'>%s</span> (t p = <span class='hl-gold'>%s</span>; next-day directional accuracy: <span class='hl-gold'>%s</span>).",
         scales::comma(market_stats$matched_count),
-        sd_row$`Diff (pp)`[1], sd_row$`t p-value`[1],
-        nd_row$`Diff (pp)`[1], nd_row$`t p-value`[1],
-        market_stats$next_day_acc
+        fmt_pp(sd_row$`Diff (pp)`), fmt_pv(sd_row$`t p-value`),
+        fmt_pp(nd_row$`Diff (pp)`), fmt_pv(nd_row$`t p-value`),
+        acc_str
       )
     )
   }
@@ -305,12 +308,15 @@ generate_dynamic_insights <- function(df, market_stats = NULL) {
   if (!is.null(market_stats) && !is.null(market_stats$sig_tests)) {
     sd_row <- market_stats$sig_tests %>% filter(Horizon == "Same-Day")
     nd_row <- market_stats$sig_tests %>% filter(Horizon == "1-Day Forward")
+    fmt_pp <- function(v) if (length(v) == 0 || is.na(v[1])) "N/A" else sprintf("%+.3f pp", v[1])
+    fmt_pv <- function(v) if (length(v) == 0 || is.na(v[1])) "N/A" else as.character(v[1])
+    acc_str <- if (is.null(market_stats$next_day_acc) || is.na(market_stats$next_day_acc)) "N/A" else sprintf("%.1f%%", market_stats$next_day_acc)
     export_rows[[length(export_rows) + 1]] <- c(
       "Market Returns",
-      sprintf("Same-day Pos-Neg return diff: %+.3f pp (p=%s); 1-day forward diff: %+.3f pp (p=%s); next-day accuracy: %.1f%%",
-              sd_row$`Diff (pp)`[1], sd_row$`t p-value`[1],
-              nd_row$`Diff (pp)`[1], nd_row$`t p-value`[1],
-              market_stats$next_day_acc),
+      sprintf("Same-day Pos-Neg return diff: %s (p=%s); 1-day forward diff: %s (p=%s); next-day accuracy: %s",
+              fmt_pp(sd_row$`Diff (pp)`), fmt_pv(sd_row$`t p-value`),
+              fmt_pp(nd_row$`Diff (pp)`), fmt_pv(nd_row$`t p-value`),
+              acc_str),
       "Sentiment reflects contemporaneous moves strongly; forward edge must be tested out-of-sample"
     )
   }

@@ -622,6 +622,11 @@ ui <- fluidPage(
         ),
         selected = "Home / Overview"
       ),
+      tags$hr(),
+      h3("Dataset Source"),
+      fileInput("uploaded_csv", "Upload Custom CSV (optional)", accept = c(".csv")),
+      uiOutput("reset_default_btn_ui"),
+      uiOutput("dataset_status_ui"),
       conditionalPanel(
         condition = "input.page == 'Analysis & Visualisations'",
         tags$hr(),
@@ -686,12 +691,78 @@ server <- function(input, output, session) {
 
   rv <- reactiveValues(
     bundle       = initial_bundle,
-    sidebar_hide = FALSE
+    is_custom    = FALSE,
+    sidebar_hide = FALSE,
+    last_err     = NULL
   )
 
   observeEvent(input$toggle_sidebar_btn, {
     rv$sidebar_hide <- !rv$sidebar_hide
     session$sendCustomMessage("toggleSidebar", rv$sidebar_hide)
+  })
+
+  output$reset_default_btn_ui <- renderUI({
+    if (isTRUE(rv$is_custom)) {
+      actionButton("reset_default_data", "Revert to Default Dataset", class = "btn-reset")
+    }
+  })
+
+  output$dataset_status_ui <- renderUI({
+    b <- rv$bundle
+    if (!is.null(rv$last_err)) {
+      return(div(class = "alert-err-dark", style = "font-size:0.82rem;padding:0.6rem;", rv$last_err))
+    }
+    if (!is.null(b$data) && !is.null(b$report)) {
+      div(
+        style = "font-size:0.82rem;color:#aab4be;margin-top:0.2rem;",
+        HTML(sprintf("Active: <span class='hl-gold'>%s</span><br/>Valid rows: <span class='hl-pos'>%s</span> / %s",
+                     htmltools::htmlEscape(b$report$source_name),
+                     comma(b$report$clean_rows), comma(b$report$raw_rows)))
+      )
+    }
+  })
+
+  observeEvent(input$uploaded_csv, {
+    req(input$uploaded_csv)
+    tryCatch({
+      df_up <- readr::read_csv(input$uploaded_csv$datapath, show_col_types = FALSE)
+      res <- validate_and_clean_gold_df(df_up, source_name = input$uploaded_csv$name)
+      if (!isTRUE(res$valid)) {
+        rv$last_err <- res$errors
+        showNotification(res$errors, type = "error", duration = 8)
+      } else {
+        rv$bundle    <- res
+        rv$is_custom <- TRUE
+        rv$last_err  <- NULL
+        yr_min <- min(res$data$Year, na.rm = TRUE)
+        yr_max <- max(res$data$Year, na.rm = TRUE)
+        updateSliderInput(session, "year_range", min = yr_min, max = yr_max, value = c(yr_min, yr_max))
+        updateCheckboxGroupInput(session, "sent_classes", selected = SENTIMENT_LEVELS)
+        updateSelectInput(session, "filter_asset_comp", selected = "all")
+        updateSelectInput(session, "filter_past_info", selected = "all")
+        updateSelectInput(session, "filter_future_info", selected = "all")
+        showNotification(sprintf("Loaded %s (%s valid rows).", res$report$source_name, comma(res$report$clean_rows)),
+                         type = "message")
+      }
+    }, error = function(e) {
+      rv$last_err <- paste("CSV parse error:", e$message)
+      showNotification(rv$last_err, type = "error", duration = 8)
+    })
+  })
+
+  observeEvent(input$reset_default_data, {
+    rv$bundle    <- initial_bundle
+    rv$is_custom <- FALSE
+    rv$last_err  <- NULL
+    if (!is.null(initial_bundle$data)) {
+      yr_min <- min(initial_bundle$data$Year, na.rm = TRUE)
+      yr_max <- max(initial_bundle$data$Year, na.rm = TRUE)
+      updateSliderInput(session, "year_range", min = yr_min, max = yr_max, value = c(yr_min, yr_max))
+      updateCheckboxGroupInput(session, "sent_classes", selected = SENTIMENT_LEVELS)
+      updateSelectInput(session, "filter_asset_comp", selected = "all")
+      updateSelectInput(session, "filter_past_info", selected = "all")
+      updateSelectInput(session, "filter_future_info", selected = "all")
+    }
   })
 
   observeEvent(input$reset_filters, {
@@ -1572,20 +1643,23 @@ server <- function(input, output, session) {
     if (is.null(ms)) return(plot_note_ui("No historical gold price matches found for the current filter."))
     sd <- ms$sig_tests %>% filter(Horizon == "Same-Day")
     nd <- ms$sig_tests %>% filter(Horizon == "1-Day Forward")
+    fmt_pp <- function(v) if (length(v) == 0 || is.na(v[1])) "N/A" else sprintf("%+.3f pp", v[1])
+    fmt_p  <- function(v) if (length(v) == 0 || is.na(v[1])) "N/A" else as.character(v[1])
     plot_note_ui(sprintf(
-      "Matched <span class='hl-gold'>%s</span> of %s headlines to GC=F trading closes. On the <span class='hl-blue'>Same Day</span>, positive vs. negative returns differ by <span class='hl-gold'>%+.3f pp</span> (p = <span class='hl-gold'>%s</span>), whereas the <span class='hl-amber'>1-Day Forward</span> spread is <span class='hl-gold'>%+.3f pp</span> (p = <span class='hl-gold'>%s</span>).",
+      "Matched <span class='hl-gold'>%s</span> of %s headlines to GC=F trading closes. On the <span class='hl-blue'>Same Day</span>, positive vs. negative returns differ by <span class='hl-gold'>%s</span> (p = <span class='hl-gold'>%s</span>), whereas the <span class='hl-amber'>1-Day Forward</span> spread is <span class='hl-gold'>%s</span> (p = <span class='hl-gold'>%s</span>).",
       comma(ms$matched_count), comma(ms$total_count),
-      sd$`Diff (pp)`[1], sd$`t p-value`[1],
-      nd$`Diff (pp)`[1], nd$`t p-value`[1]
+      fmt_pp(sd$`Diff (pp)`), fmt_p(sd$`t p-value`),
+      fmt_pp(nd$`Diff (pp)`), fmt_p(nd$`t p-value`)
     ))
   })
 
   output$market_dist_note <- renderUI({
     ms <- filtered_market_stats()
     if (is.null(ms)) return(plot_note_ui("No market return distribution available."))
+    fmt_acc <- function(v) if (is.null(v) || is.na(v)) "N/A" else sprintf("%.1f%%", v)
     plot_note_ui(sprintf(
-      "Boxplots highlight why headline sentiment separates <span class='hl-blue'>Same-Day</span> moves (<span class='hl-gold'>%.1f%%</span> match) far more strongly than <span class='hl-amber'>Next-Day</span> forward moves (<span class='hl-gold'>%.1f%%</span> directional accuracy).",
-      ms$same_day_acc, ms$next_day_acc
+      "Boxplots highlight why headline sentiment separates <span class='hl-blue'>Same-Day</span> moves (<span class='hl-gold'>%s</span> match) far more strongly than <span class='hl-amber'>Next-Day</span> forward moves (<span class='hl-gold'>%s</span> directional accuracy).",
+      fmt_acc(ms$same_day_acc), fmt_acc(ms$next_day_acc)
     ))
   })
 

@@ -29,7 +29,7 @@ ascii_clean <- function(df) {
 
 # Dataset & Validation Summary
 
-- **Dataset Source:** `r params$val_report$source_name`
+- **Dataset Source:** `` `r params$val_report$source_name` ``
 - **Raw Records:** `r comma(params$val_report$raw_rows)`
 - **Valid Records After Cleaning:** `r comma(params$val_report$clean_rows)`
 - **Records Removed (Invalid Dates):** `r comma(params$val_report$invalid_date_count)`
