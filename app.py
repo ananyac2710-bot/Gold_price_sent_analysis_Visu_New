@@ -224,7 +224,7 @@ def to_csv_bytes(df: pd.DataFrame) -> bytes:
 #  SIDEBAR
 # ══════════════════════════════════════════════════════════════════════════════
 with st.sidebar:
-    st.markdown("## 🥇 Gold Sentiment")
+    st.markdown("## Gold Sentiment")
     st.markdown("**Dashboard Navigation**")
     st.markdown("---")
 
