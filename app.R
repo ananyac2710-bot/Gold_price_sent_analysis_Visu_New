@@ -9,16 +9,12 @@ suppressPackageStartupMessages({
   library(tidyverse)
   library(ggplot2)
   library(scales)
-  library(gridExtra)
-  library(corrplot)
-  library(GGally)
   library(plotly)
   library(rmarkdown)
   library(knitr)
   library(kableExtra)
   library(DT)
   library(lubridate)
-  library(htmlwidgets)
 })
 
 # Resolve app directory robustly
@@ -722,8 +718,7 @@ server <- function(input, output, session) {
     compute_market_return_stats(merged_market_df())
   })
 
-  filtered_df <- reactive({
-    df <- active_df()
+  apply_analysis_filters <- function(df) {
     if (is.null(df)) return(NULL)
     if (identical(input$page, "Analysis & Visualisations")) {
       if (!is.null(input$year_range) && length(input$year_range) == 2) {
@@ -744,11 +739,14 @@ server <- function(input, output, session) {
       }
     }
     df
+  }
+
+  filtered_df <- reactive({
+    apply_analysis_filters(active_df())
   })
 
   filtered_market_df <- reactive({
-    df <- filtered_df()
-    join_headlines_with_prices(df, gold_prices_df)
+    apply_analysis_filters(merged_market_df())
   })
 
   filtered_market_stats <- reactive({
@@ -776,11 +774,11 @@ server <- function(input, output, session) {
     df_flt <- filtered_df()
     if (is.null(df_all)) return(NULL)
     if (identical(input$page, "Analysis & Visualisations")) {
+      yr_lo <- if (nrow(df_flt) > 0) as.character(min(df_flt$Year)) else "-"
+      yr_hi <- if (nrow(df_flt) > 0) as.character(max(df_flt$Year)) else "-"
       div(class = "count-badge",
           sprintf("Showing %s of %s valid headlines (%s–%s)",
-                  comma(nrow(df_flt)), comma(nrow(df_all)),
-                  ifelse(nrow(df_flt) > 0, min(df_flt$Year), "-"),
-                  ifelse(nrow(df_flt) > 0, max(df_flt$Year), "-")))
+                  comma(nrow(df_flt)), comma(nrow(df_all)), yr_lo, yr_hi))
     } else {
       div(class = "count-badge",
           sprintf("Active Dataset: %s valid headlines", comma(nrow(df_all))))
@@ -835,10 +833,12 @@ server <- function(input, output, session) {
       miss_n   <- if (!is.null(val_rep)) comma(sum(val_rep$raw_missing_tbl$Missing)) else "0"
       date_rng <- paste0(format(min(df_kpi$Date), "%b %Y"), " – ", format(max(df_kpi$Date), "%b %Y"))
       n_years  <- as.integer(max(df_kpi$Year) - min(df_kpi$Year) + 1)
+      n_cols   <- ncol(df_kpi)
     } else {
       total_n <- "0"; yr_span <- "-"; pos_pct <- "-"; neg_pct <- "-"; neu_pct <- "-"
       pos_up <- "-"; fut_pct <- "-"; past_pct <- "-"; corr_ud <- "-"; corr_pf <- "-"
-      raw_n <- "0"; inv_dt_n <- "0"; miss_n <- "0"; date_rng <- "-"; n_years <- 0
+      raw_n <- "0"; inv_dt_n <- "0"; miss_n <- "0"; date_rng <- "-"; n_years <- 0L
+      n_cols <- if (!is.null(df_kpi)) ncol(df_kpi) else 0L
     }
 
     next_day_str <- if (!is.null(m_stats) && !is.na(m_stats$next_day_acc)) sprintf("%.1f%%", m_stats$next_day_acc) else "N/A"
@@ -880,7 +880,7 @@ server <- function(input, output, session) {
             tags$ul(
               tags$li(HTML(sprintf("<span class='hl-gold'>%s</span> valid headlines (<span class='hl-blue'>%s</span> raw, <span class='hl-amber'>%s</span> invalid dates removed)", total_n, raw_n, inv_dt_n))),
               tags$li(HTML(sprintf("<span class='hl-blue'>%s</span> (<span class='hl-gold'>%d</span> calendar years)", date_rng, n_years))),
-              tags$li(HTML(sprintf("<span class='hl-gold'>%d</span> columns, <span class='hl-pos'>%s</span> missing cells in raw input", ncol(df_kpi), miss_n))),
+              tags$li(HTML(sprintf("<span class='hl-gold'>%d</span> columns, <span class='hl-pos'>%s</span> missing cells in raw input", n_cols, miss_n))),
               tags$li(HTML("<span class='hl-gold'>4</span> sentiment classes &amp; <span class='hl-gold'>6</span> binary indicator features"))
             )
           ),
@@ -1086,13 +1086,13 @@ server <- function(input, output, session) {
 
   output$filtered_dt <- renderDT({
     out <- table_filtered_df()
-    datatable(head(out, 500), rownames = FALSE, options = list(pageLength = 15, scrollX = TRUE, dom = "ltip"))
+    datatable(out, rownames = FALSE, options = list(pageLength = 15, scrollX = TRUE, dom = "ltip"))
   })
 
   output$table_caption_ui <- renderUI({
     out <- table_filtered_df()
     tags$p(style = "color:#aab4be;font-size:0.95rem;margin-top:0.4rem;",
-           sprintf("Showing up to 500 of %s matching rows.", comma(nrow(out))))
+           sprintf("Showing %s matching rows.", comma(nrow(out))))
   })
 
   output$download_filtered_csv <- downloadHandler(
@@ -1259,11 +1259,11 @@ server <- function(input, output, session) {
     max_y <- max(annual$Count, na.rm = TRUE)
     p <- ggplot(annual, aes(x = Year, y = Count))
     if (min(annual$Year) <= 2009 && max(annual$Year) >= 2008) {
-      p <- p + annotate("rect", xmin = 2007.5, xmax = 2009.5, ymin = 0, ymax = Inf, fill = "#c0392b", alpha = 0.12) +
+      p <- p + annotate("rect", xmin = 2007.5, xmax = 2009.5, ymin = 0, ymax = max_y * 1.1, fill = "#c0392b", alpha = 0.12) +
         annotate("text", x = 2008.5, y = max_y * 0.88, label = "GFC", colour = "#c0392b", size = 3.5)
     }
     if (min(annual$Year) <= 2012 && max(annual$Year) >= 2011) {
-      p <- p + annotate("rect", xmin = 2010.5, xmax = 2012.5, ymin = 0, ymax = Inf, fill = "#27ae60", alpha = 0.12) +
+      p <- p + annotate("rect", xmin = 2010.5, xmax = 2012.5, ymin = 0, ymax = max_y * 1.1, fill = "#27ae60", alpha = 0.12) +
         annotate("text", x = 2011.5, y = max_y * 0.88, label = "Gold Peak", colour = "#27ae60", size = 3.5)
     }
     p +
@@ -1716,20 +1716,33 @@ server <- function(input, output, session) {
   output$download_full_pdf <- downloadHandler(
     filename = function() paste0("Gold_Sentiment_Analysis_Report_", format(Sys.Date(), "%Y%m%d"), ".pdf"),
     content  = function(file) {
-      tmp_rmd <- file.path(tempdir(), "report_template.Rmd")
-      file.copy(file.path(app_dir, "report_template.Rmd"), tmp_rmd, overwrite = TRUE)
-      rmarkdown::render(
-        input       = tmp_rmd,
-        output_file = file,
-        params      = list(
-          val_report   = rv$bundle$report,
-          active_df    = active_df(),
-          market_stats = market_stats_all(),
-          insights     = dynamic_insights()
-        ),
-        envir = new.env(parent = globalenv()),
-        quiet = TRUE
-      )
+      withProgress(message = "Compiling PDF report...", value = 0.2, {
+        tryCatch({
+          tmp_rmd <- file.path(tempdir(), "report_template.Rmd")
+          file.copy(file.path(app_dir, "report_template.Rmd"), tmp_rmd, overwrite = TRUE)
+          incProgress(0.3, detail = "Rendering LaTeX via TinyTeX...")
+          rmarkdown::render(
+            input       = tmp_rmd,
+            output_file = file,
+            params      = list(
+              val_report   = rv$bundle$report,
+              active_df    = active_df(),
+              market_stats = market_stats_all(),
+              insights     = dynamic_insights()
+            ),
+            envir = new.env(parent = globalenv()),
+            quiet = TRUE
+          )
+          incProgress(0.5, detail = "Done.")
+        }, error = function(e) {
+          showNotification(
+            paste("PDF generation failed (ensure LaTeX / TinyTeX is installed):", e$message),
+            type = "error",
+            duration = 10
+          )
+          stop(e)
+        })
+      })
     }
   )
 
