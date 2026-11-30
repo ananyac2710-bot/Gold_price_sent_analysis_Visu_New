@@ -401,6 +401,13 @@ body {
   color: #ecf0f1;
 }
 
+/* Priority text & number highlights */
+.hl-gold  { color: #e8b923; font-weight: 700; }
+.hl-pos   { color: #2ecc71; font-weight: 700; }
+.hl-neg   { color: #e74c3c; font-weight: 700; }
+.hl-amber { color: #f39c12; font-weight: 700; }
+.hl-blue  { color: #5dade2; font-weight: 700; }
+
 /* Collapsible expander */
 details.dark-expander {
   background: #16213e;
@@ -750,9 +757,9 @@ server <- function(input, output, session) {
           div(
             class = "overview-card",
             h4("Objective"),
-            tags$p(HTML("Investigate whether <em>headline semantics</em> — sentiment polarity, information time-horizon, and comparative asset framing — can reliably predict short-term <strong>gold price direction</strong> using 20 years of annotated financial news.")),
+            tags$p(HTML("Investigate whether <em>headline semantics</em> — sentiment polarity, information time-horizon, and comparative asset framing — can reliably predict short-term <span class='hl-gold'>gold price direction</span> using <span class='hl-gold'>20 years</span> of annotated financial news.")),
             h4("Problem Statement"),
-            tags$p(HTML("Despite the intuition that <em>\"bad news raises gold prices,\"</em> the precise mapping from headline language to price movement remains poorly quantified. Existing NLP studies focus mainly on equity markets, leaving the gold domain underexplored. This project uses the <strong>Gold Market Sentiment dataset</strong> (Sinha &amp; Khandait, 2000–2019) to surface these patterns through three complementary layers of EDA.")),
+            tags$p(HTML("Despite the intuition that <em>\"bad news raises gold prices,\"</em> the precise mapping from headline language to price movement remains poorly quantified. Existing NLP studies focus mainly on equity markets, leaving the gold domain underexplored. This project uses the <span class='hl-gold'>Gold Market Sentiment dataset</span> (Sinha &amp; Khandait, <span class='hl-blue'>2000–2019</span>) to surface these patterns through <span class='hl-gold'>three complementary layers</span> of EDA.")),
             h4("Methodology"),
             styled_kable(methodology_tbl)
           )
@@ -763,22 +770,22 @@ server <- function(input, output, session) {
             class = "overview-card",
             h4("Dataset Highlights"),
             tags$ul(
-              tags$li(HTML("<strong>10,570</strong> annotated headlines")),
-              tags$li(HTML("<strong>Feb 2000 – Feb 2019</strong> (19 years)")),
-              tags$li(HTML("10 variables, <strong>0 missing values</strong>")),
+              tags$li(HTML("<span class='hl-gold'>10,570</span> annotated headlines")),
+              tags$li(HTML("<span class='hl-blue'>Feb 2000 – Feb 2019</span> (<span class='hl-gold'>19 years</span>)")),
+              tags$li(HTML("<span class='hl-gold'>10</span> variables, <span class='hl-pos'>0 missing values</span>")),
               tags$li(HTML("Source: <em>MarketWatch</em> &amp; similar outlets")),
-              tags$li("4 sentiment classes"),
-              tags$li("6 binary indicator features")
+              tags$li(HTML("<span class='hl-gold'>4</span> sentiment classes")),
+              tags$li(HTML("<span class='hl-gold'>6</span> binary indicator features"))
             )
           ),
           div(
             class = "overview-card",
             h4("Key Events Captured"),
             tags$ul(
-              tags$li("2008 Global Financial Crisis"),
-              tags$li("2011 Gold Price Peak (~$1,900/oz)"),
-              tags$li("Post-2013 Bear Market"),
-              tags$li("2016–2018 Volatility Period")
+              tags$li(HTML("<span class='hl-neg'>2008</span> Global Financial Crisis")),
+              tags$li(HTML("<span class='hl-gold'>2011</span> Gold Price Peak (<span class='hl-gold'>~$1,900/oz</span>)")),
+              tags$li(HTML("<span class='hl-neg'>Post-2013</span> Bear Market")),
+              tags$li(HTML("<span class='hl-amber'>2016–2018</span> Volatility Period"))
             )
           )
         )
@@ -1033,24 +1040,24 @@ server <- function(input, output, session) {
             column(
               6,
               plotlyOutput("fig1_plot", height = "420px"),
-              plot_note_ui("This chart shows how headlines are distributed across sentiment classes: positive (41.7%) and negative (36.1%) dominate, while neutral headlines are rare (3.6%).")
+              plot_note_ui("This chart shows how headlines are distributed across sentiment classes: <span class='hl-pos'>positive (41.7%)</span> and <span class='hl-neg'>negative (36.1%)</span> dominate, while <span class='hl-amber'>neutral</span> headlines are rare (<span class='hl-amber'>3.6%</span>).")
             ),
             column(
               6,
               plotlyOutput("fig2_plot", height = "420px"),
-              plot_note_ui("This chart tracks annual headline volume from 2000 to 2019, showing a sharp post-2015 surge peaking in 2017 alongside annotated GFC (2008) and Gold Peak (2011) periods.")
+              plot_note_ui("This chart tracks annual headline volume from <span class='hl-blue'>2000 to 2019</span>, showing a sharp post-<span class='hl-gold'>2015</span> surge peaking in <span class='hl-gold'>2017 (&gt;2,000 headlines)</span> alongside <span class='hl-neg'>GFC (2008)</span> and <span class='hl-pos'>Gold Peak (2011)</span>.")
             )
           ),
           fluidRow(
             column(
               6,
               plotlyOutput("fig3_plot", height = "420px"),
-              plot_note_ui("This bar chart shows how often each binary indicator appears: Past Information is present in ~97% of headlines, whereas Future Information appears in only ~3%.")
+              plot_note_ui("This bar chart shows how often each binary indicator appears: <span class='hl-blue'>Past Information</span> is present in <span class='hl-gold'>~97%</span> of headlines, whereas <span class='hl-amber'>Future Information</span> appears in only <span class='hl-amber'>~3%</span>.")
             ),
             column(
               6,
               plotlyOutput("fig4_plot", height = "420px"),
-              plot_note_ui("This monthly trend aggregates headlines across all years and shows steady coverage across the calendar year with no extreme single-month spike.")
+              plot_note_ui("This monthly trend aggregates headlines across all years and shows <span class='hl-gold'>steady coverage</span> across the calendar year with no extreme single-month spike.")
             )
           )
         ),
@@ -1062,24 +1069,24 @@ server <- function(input, output, session) {
             column(
               6,
               plotlyOutput("fig5_plot", height = "420px"),
-              plot_note_ui("This stacked breakdown shows that positive headlines align strongly with Price Up cues and negative headlines align strongly with Price Down cues.")
+              plot_note_ui("This stacked breakdown shows that <span class='hl-pos'>positive headlines</span> align strongly with <span class='hl-pos'>Price Up</span> cues and <span class='hl-neg'>negative headlines</span> align strongly with <span class='hl-neg'>Price Down</span> cues.")
             ),
             column(
               6,
               plotlyOutput("fig6_plot", height = "420px"),
-              plot_note_ui("This time series reveals a clear regime shift after 2013: negative sentiment became persistently dominant as the gold bear market unfolded.")
+              plot_note_ui("This time series reveals a clear regime shift after <span class='hl-gold'>2013</span>: <span class='hl-neg'>negative sentiment</span> became persistently dominant as the gold bear market unfolded.")
             )
           ),
           fluidRow(
             column(
               6,
               plotlyOutput("fig7_plot", height = "420px"),
-              plot_note_ui("This comparison shows Asset Comparison flags appear slightly more often in neutral and unclassified ('none') headlines, where comparative framing dilutes directional clarity.")
+              plot_note_ui("This comparison shows <span class='hl-gold'>Asset Comparison</span> flags appear slightly more often in <span class='hl-amber'>neutral</span> and unclassified (none) headlines, where comparative framing dilutes directional clarity.")
             ),
             column(
               6,
               plotlyOutput("fig8_plot", height = "420px"),
-              plot_note_ui("This annual rate chart shows Price-Down cues rising sharply after 2013 while Price-Up cues declined, mirroring the broader market cycle.")
+              plot_note_ui("This annual rate chart shows <span class='hl-neg'>Price-Down</span> cues rising sharply after <span class='hl-gold'>2013</span> while <span class='hl-pos'>Price-Up</span> cues declined, mirroring the broader market cycle.")
             )
           )
         ),
@@ -1091,25 +1098,28 @@ server <- function(input, output, session) {
             column(
               6,
               plotlyOutput("fig9_plot", height = "430px"),
-              plot_note_ui("This correlation matrix confirms that Past and Future Information are near-perfect complements (r = −0.998) and Price Up vs. Price Down are strongly inverse (r = −0.61).")
+              plot_note_ui("This correlation matrix confirms that <span class='hl-blue'>Past</span> and <span class='hl-amber'>Future Information</span> are near-perfect complements (<span class='hl-gold'>r = −0.998</span>) and <span class='hl-pos'>Price Up</span> vs. <span class='hl-neg'>Price Down</span> are strongly inverse (<span class='hl-gold'>r = −0.61</span>).")
             ),
             column(
               6,
               plotlyOutput("fig10_plot", height = "430px"),
-              plot_note_ui("This three-way view shows that rare Future Information cues concentrate heavily in positive, upward-direction headlines rather than bearish coverage.")
+              plot_note_ui("This three-way view shows that rare <span class='hl-amber'>Future Information</span> cues concentrate heavily in <span class='hl-pos'>positive, upward-direction</span> headlines rather than bearish coverage.")
             )
           ),
           tags$hr(style = "border-color:#2c3e50;"),
           fluidRow(
             column(
-              6,
-              plotlyOutput("fig11_plot", height = "500px"),
-              plot_note_ui("This stacked bar chart displays absolute annual headline counts by sentiment, highlighting both the 2016–2018 volume spike and the changing polarity mix.")
-            ),
+              12,
+              plotlyOutput("fig11_plot", height = "480px"),
+              plot_note_ui("This stacked bar chart displays absolute annual headline counts by sentiment, highlighting both the <span class='hl-gold'>2016–2018 volume spike</span> and the shifting <span class='hl-pos'>positive</span> vs. <span class='hl-neg'>negative</span> polarity mix.")
+            )
+          ),
+          tags$hr(style = "border-color:#2c3e50;"),
+          fluidRow(
             column(
-              6,
-              plotlyOutput("fig12_plot", height = "350px"),
-              plot_note_ui("This row-normalised heatmap shows how each sentiment class is distributed across calendar months, indicating subtle rather than sharp seasonal shifts.")
+              12,
+              plotlyOutput("fig12_plot", height = "420px"),
+              plot_note_ui("This row-normalised heatmap shows how each sentiment class is distributed across calendar months, indicating <span class='hl-gold'>subtle seasonal shifts</span> (e.g., <span class='hl-blue'>Oct–Nov</span> highs around <span class='hl-gold'>11%–13%</span>) across the <span class='hl-blue'>20-year</span> span.")
             )
           )
         )
@@ -1411,7 +1421,7 @@ server <- function(input, output, session) {
 
     ggplotly(p, tooltip = "text") %>%
       layout(legend = list(orientation = "h", y = -0.18)) %>%
-      style_plotly(500)
+      style_plotly(480)
   })
 
   # Fig 12: Month x Sentiment heatmap
@@ -1422,16 +1432,18 @@ server <- function(input, output, session) {
       count(Sentiment, Month_Name, name = "n") %>%
       group_by(Sentiment) %>%
       mutate(
-        Prop = n / sum(n),
-        tip  = paste0("Sentiment: ", Sentiment, "<br>Month: ", Month_Name,
-                      "<br>Share: ", sprintf("%.1f%%", Prop * 100))
+        Prop     = n / sum(n),
+        txt_col  = ifelse(Prop > 0.105, "#ffffff", "#111111"),
+        tip      = paste0("Sentiment: ", Sentiment, "<br>Month: ", Month_Name,
+                          "<br>Share: ", sprintf("%.1f%%", Prop * 100))
       ) %>%
       ungroup() %>%
       mutate(Sentiment = factor(Sentiment, levels = rev(SENTIMENT_LEVELS)))
 
     p <- ggplot(heat_df, aes(x = Month_Name, y = Sentiment, fill = Prop, text = tip)) +
-      geom_tile(colour = "#0f0f1a", linewidth = 0.6) +
-      geom_text(aes(label = sprintf("%.1f%%", Prop * 100)), colour = "#111111", size = 3.1, fontface = "bold") +
+      geom_tile(colour = "#0f0f1a", linewidth = 0.7) +
+      geom_text(aes(label = sprintf("%.1f%%", Prop * 100), colour = txt_col), size = 3.8, fontface = "bold") +
+      scale_colour_identity(guide = "none") +
       scale_fill_gradientn(colours = c("#f7fbff", "#6baed6", "#08519c"),
                            labels = percent_format(), name = "Share") +
       scale_y_discrete(drop = TRUE) +
@@ -1439,38 +1451,38 @@ server <- function(input, output, session) {
            x = "Month", y = "Sentiment") +
       dark_ggplot_theme()
 
-    ggplotly(p, tooltip = "text") %>% style_plotly(350)
+    ggplotly(p, tooltip = "text") %>% style_plotly(420)
   })
 
   # ── INSIGHTS & CONCLUSIONS UI ───────────────────────────────────────────────
   render_insights_ui <- function(df) {
     uni_findings <- list(
       c("Sentiment Class Imbalance",
-        "Positive sentiment (41.7%) and negative (36.1%) dominate; neutral headlines are rare (3.6%) and 'none' accounts for 18.6%. This imbalance must be addressed in any classifier via SMOTE or class-weighted loss."),
+        "<span class='hl-pos'>Positive sentiment (41.7%)</span> and <span class='hl-neg'>negative (36.1%)</span> dominate; <span class='hl-amber'>neutral</span> headlines are rare (<span class='hl-amber'>3.6%</span>) and 'none' accounts for <span class='hl-gold'>18.6%</span>. This imbalance must be addressed in any classifier via SMOTE or class-weighted loss."),
       c("Past Information is Near-Universal",
-        "Past Information is present in ~97% of all headlines. Its near-ubiquity means it contributes minimal marginal discriminatory power on its own, though interactions with sentiment may still be informative."),
+        "<span class='hl-blue'>Past Information</span> is present in <span class='hl-gold'>~97%</span> of all headlines. Its near-ubiquity means it contributes minimal marginal discriminatory power on its own, though interactions with sentiment may still be informative."),
       c("Future Information is a High-Signal Rarity",
-        "Future Information appears in only ~3% of articles. Despite its rarity, it is disproportionately associated with bullish framing — making it a high-weight feature for any classifier."),
+        "<span class='hl-amber'>Future Information</span> appears in only <span class='hl-gold'>~3%</span> of articles. Despite its rarity, it is disproportionately associated with <span class='hl-pos'>bullish framing</span> — making it a high-weight feature for any classifier."),
       c("Temporal Skew in Volume",
-        "News coverage is heavily right-skewed: the majority of headlines are concentrated in 2016–2018. Temporal stratification is essential when constructing train/test splits to avoid leakage.")
+        "News coverage is heavily right-skewed: the majority of headlines are concentrated in <span class='hl-gold'>2016–2018</span>. Temporal stratification is essential when constructing train/test splits to avoid leakage.")
     )
 
     biv_findings <- list(
       c("Strong Sentiment–Direction Alignment",
-        "Positive sentiment co-occurs with Price Up in ~85% of cases; negative sentiment co-occurs with Price Down in ~83% of cases. This high alignment validates the internal annotation consistency and supports feasible real-time alerting."),
+        "<span class='hl-pos'>Positive sentiment</span> co-occurs with <span class='hl-pos'>Price Up</span> in <span class='hl-gold'>~85%</span> of cases; <span class='hl-neg'>negative sentiment</span> co-occurs with <span class='hl-neg'>Price Down</span> in <span class='hl-gold'>~83%</span> of cases. This high alignment validates the internal annotation consistency and supports feasible real-time alerting."),
       c("Structural Regime Shift After 2013",
-        "The 2013 gold price correction triggered a persistent shift: before 2013, positive sentiment dominated; after 2013, negative sentiment became the majority. Any static model trained on pre-2013 data will be miscalibrated for the later period."),
+        "The <span class='hl-gold'>2013</span> gold price correction triggered a persistent shift: before <span class='hl-blue'>2013</span>, <span class='hl-pos'>positive sentiment</span> dominated; after <span class='hl-gold'>2013</span>, <span class='hl-neg'>negative sentiment</span> became the majority. Any static model trained on pre-2013 data will be miscalibrated for the later period."),
       c("Asset Comparison Signals Ambiguity",
-        "Headlines invoking Asset Comparison tend toward neutral/none sentiment, suggesting comparative framing dilutes directional clarity. These headlines may need separate handling in a multi-class architecture.")
+        "Headlines invoking <span class='hl-gold'>Asset Comparison</span> tend toward <span class='hl-amber'>neutral/none</span> sentiment, suggesting comparative framing dilutes directional clarity. These headlines may need separate handling in a multi-class architecture.")
     )
 
     multi_findings <- list(
       c("Mutual Exclusivity of Information Time-Horizon",
-        "Past Information and Future Information have a Pearson correlation of −0.998, confirming they are effectively binary complements. Articles adopt exactly one temporal perspective — a constraint that simplifies the feature space."),
+        "<span class='hl-blue'>Past Information</span> and <span class='hl-amber'>Future Information</span> have a Pearson correlation of <span class='hl-gold'>−0.998</span>, confirming they are effectively binary complements. Articles adopt exactly one temporal perspective — a constraint that simplifies the feature space."),
       c("Directional Exclusivity",
-        "Price Up and Price Down are strongly negatively correlated (r = −0.61), confirming that directional signals are largely non-overlapping. The dataset annotation is internally consistent."),
+        "<span class='hl-pos'>Price Up</span> and <span class='hl-neg'>Price Down</span> are strongly negatively correlated (<span class='hl-gold'>r = −0.61</span>), confirming that directional signals are largely non-overlapping. The dataset annotation is internally consistent."),
       c("Future Information × Direction × Sentiment Interaction",
-        "Even within the small cluster of Future Information-bearing headlines, sentiment polarity strongly governs directional activation. Future Information cues concentrate in positive, upward-direction framing — a high-order interaction that a linear model is likely to miss.")
+        "Even within the small cluster of <span class='hl-amber'>Future Information</span>-bearing headlines, sentiment polarity strongly governs directional activation. Future Information cues concentrate in <span class='hl-pos'>positive, upward-direction</span> framing — a high-order interaction that a linear model is likely to miss.")
     )
 
     corr_summary_tbl <- tibble(
@@ -1523,7 +1535,7 @@ server <- function(input, output, session) {
         div(
           class = "finding-card",
           h4(x[1]),
-          tags$p(x[2])
+          tags$p(HTML(x[2]))
         )
       })
     }
