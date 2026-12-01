@@ -560,6 +560,20 @@ table.dataTable.order-column.hover tbody tr:hover > .sorting_1 {
   font-weight: 500 !important;
 }
 
+/* Year slider diagonal grid labels (prevents 2018/2019 overlap) */
+.sidebar-panel .irs-with-grid {
+  margin-bottom: 1.35rem;
+}
+.sidebar-panel .irs--shiny .irs-grid-text,
+.sidebar-panel .irs-grid-text {
+  color: #A7B4C6 !important;
+  font-size: 0.68rem !important;
+  transform: rotate(-45deg);
+  transform-origin: top center;
+  top: 18px !important;
+  white-space: nowrap;
+}
+
 /* Status alerts */
 .alert-warn-dark {
   background: rgba(244, 184, 96, 0.14);
