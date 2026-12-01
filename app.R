@@ -234,9 +234,11 @@ body {
   color: #D9AE55 !important;
   border: 1px solid #2B3B52 !important;
   border-radius: 8px !important;
-  padding: 0.38rem 0.85rem !important;
-  font-weight: 600 !important;
-  font-size: 0.88rem !important;
+  padding: 0.45rem 0.65rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
 }
 .btn-sidebar-toggle:hover {
   border-color: #D9AE55 !important;
@@ -805,7 +807,13 @@ ui <- fluidPage(
       class = "main-panel",
       div(
         class = "topbar-row",
-        actionButton("toggle_sidebar_btn", "Hide / Show Sidebar", class = "btn-sidebar-toggle"),
+        actionButton(
+          inputId = "toggle_sidebar_btn",
+          label = HTML("<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'><line x1='3' y1='6' x2='21' y2='6'/><line x1='3' y1='12' x2='21' y2='12'/><line x1='3' y1='18' x2='21' y2='18'/></svg>"),
+          class = "btn-sidebar-toggle",
+          title = "Toggle Sidebar",
+          `aria-label` = "Toggle Sidebar"
+        ),
         uiOutput("topbar_record_badge_ui")
       ),
       uiOutput("page_content"),
