@@ -547,10 +547,17 @@ table.dataTable.order-column.hover tbody tr:hover > .sorting_1 {
   color: #E7EDF5 !important;
   border: 1px solid #2B3B52 !important;
 }
+.selectize-dropdown .option {
+  color: #E7EDF5 !important;
+}
+.selectize-dropdown .active {
+  background-color: #1F324D !important;
+  color: #E7EDF5 !important;
+}
 .selectize-input > div {
-  background: #D9AE55 !important;
-  color: #0B1220 !important;
-  font-weight: 600 !important;
+  background: transparent !important;
+  color: #E7EDF5 !important;
+  font-weight: 500 !important;
 }
 
 /* Status alerts */
