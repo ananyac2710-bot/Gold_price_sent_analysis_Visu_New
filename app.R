@@ -584,6 +584,87 @@ table.dataTable.order-column.hover tbody tr:hover > .sorting_1 {
   .sidebar-panel { width: 100%; min-width: 100%; border-right: none; border-bottom: 1px solid #2B3B52; }
   .main-panel { padding: 1.1rem 1rem; }
 }
+
+/* =====================================================
+   SMOOTH DASHBOARD TRANSITIONS
+   ===================================================== */
+
+/* Main page transition (450 ms) */
+@keyframes pageFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageFadeUp 0.45s ease-out both;
+}
+
+/* KPI cards entrance (400 ms) & subtle hover (250 ms) */
+.kpi-card {
+  animation: pageFadeUp 0.4s ease-out both;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+/* Subtle hover transitions on interactive cards & buttons (200-300 ms) */
+.overview-card,
+.finding-card,
+.btn-sidebar-toggle,
+.btn-reset,
+.btn-download,
+.btn-chart-dl {
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+}
+
+/* Plot transition (500 ms) */
+@keyframes plotFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Animate plots when a new tab becomes active */
+.tab-pane.active .shiny-plot-output,
+.tab-pane.active .plotly.html-widget-output {
+  animation: plotFadeIn 0.5s ease-out both;
+}
+
+/* Smooth tab content transition (350 ms) */
+.tab-content > .tab-pane.active {
+  animation: pageFadeUp 0.35s ease-out both;
+}
+
+/* Smooth hover effect on chart containers (300 ms) */
+.shiny-plot-output,
+.plotly.html-widget-output {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Respect reduced-motion accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .kpi-card,
+  .tab-pane.active,
+  .tab-pane.active .shiny-plot-output,
+  .tab-pane.active .plotly.html-widget-output {
+    animation: none !important;
+    transition: none !important;
+  }
+}
 ")
 
 # ==============================================================================
@@ -594,12 +675,47 @@ ui <- fluidPage(
     tags$title("Gold Market Sentiment Analysis"),
     tags$style(custom_css),
     tags$script(HTML("
+      // Sidebar toggle
       Shiny.addCustomMessageHandler('toggleSidebar', function(collapsed) {
         var sb = document.getElementById('sidebar_container');
         if (sb) {
           if (collapsed) sb.classList.add('collapsed');
           else sb.classList.remove('collapsed');
         }
+      });
+
+      $(document).ready(function() {
+        // Main page transition
+        var page = document.getElementById('page_content');
+        if (page) {
+          var observer = new MutationObserver(function(mutations) {
+            var hasNewContent = mutations.some(function(m) {
+              return m.addedNodes.length > 0;
+            });
+            if (hasNewContent) {
+              page.classList.remove('page-enter');
+              void page.offsetWidth;
+              page.classList.add('page-enter');
+            }
+          });
+          observer.observe(page, { childList: true });
+        }
+
+        // Resize Plotly charts cleanly when hidden tabs become visible
+        $(document).on('shown.bs.tab', 'a[data-toggle=\"tab\"]', function() {
+          var target = $(this).attr('href');
+          var pane = target ? document.querySelector(target) : null;
+          if (pane && window.Plotly && window.Plotly.Plots) {
+            pane.querySelectorAll('.plotly.html-widget-output, .js-plotly-plot, .shiny-plot-output')
+              .forEach(function(plot) {
+                if (plot.classList.contains('plotly') || plot.classList.contains('js-plotly-plot')) {
+                  requestAnimationFrame(function() {
+                    window.Plotly.Plots.resize(plot);
+                  });
+                }
+              });
+          }
+        });
       });
     "))
   ),
