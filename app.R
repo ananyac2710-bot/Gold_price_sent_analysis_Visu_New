@@ -1277,7 +1277,17 @@ server <- function(input, output, session) {
           "Market Returns (Actual GC=F)",
           tags$br(),
           h3("Actual Historical Gold Price Movement Analysis"),
-          p(HTML("Joined headlines against real historical daily <strong>COMEX Gold Futures (GC=F)</strong> closing prices to test whether headline sentiment reflects same-day price action or predicts future 1-day, 3-day, and 7-day returns.")),
+          div(
+            class = "overview-card",
+            h4("What We Are Testing & How It Works"),
+            tags$p(HTML("<strong>Goal:</strong> Check whether gold news headlines only describe what already happened to gold prices <strong>today</strong>, or whether positive and negative headlines actually help predict if gold prices will go up or down <strong>tomorrow and over the next week</strong>.")),
+            tags$ul(
+              tags$li(HTML("<strong>Step 1 – Match headlines to real gold prices:</strong> Each headline is paired by date with real daily COMEX Gold Futures (<code>GC=F</code>) closing prices. Weekend or holiday headlines are matched to the next open trading day (within 5 days).")),
+              tags$li(HTML("<strong>Step 2 – Measure price changes:</strong> For each headline, we compute the percentage price change on the <strong>Same Day</strong> (today vs. yesterday) and <strong>1, 3, and 7 trading days later</strong>.")),
+              tags$li(HTML("<strong>Step 3 – Compare headline moods:</strong> We compare average gold returns and how often gold rises after positive, negative, neutral, and unclassified headlines.")),
+              tags$li(HTML("<strong>Step 4 – Check if it is real or luck:</strong> Statistical tests check whether the return gap between positive and negative headlines is genuinely meaningful (<em>p &lt; 0.05</em>) or just random market noise."))
+            )
+          ),
           fluidRow(
             column(12, plotlyOutput("market_horizon_plot", height = "430px"),
                    chart_card_footer("market_horizon_note", "dl_market_horizon"))
