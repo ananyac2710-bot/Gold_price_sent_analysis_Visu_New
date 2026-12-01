@@ -878,13 +878,13 @@ server <- function(input, output, session) {
   # ── HOME / OVERVIEW UI ──────────────────────────────────────────────────────
   render_home_ui <- function(df_kpi, val_rep, m_stats) {
     methodology_tbl <- tibble(
-      Stage = c("Data Validation", "Univariate / Bivariate / Multivariate EDA",
-                "Market Return Analysis", "Dynamic Insights & Reporting"),
+      Stage = c("1. Check & Clean Data", "2. Explore Headline Patterns",
+                "3. Compare with Real Gold Prices", "4. Live Insights & Reports"),
       Purpose = c(
-        "Required-column, date, sentiment, duplicate, and missing-value audit",
-        "Headline polarity, volume, binary indicators, and correlation structure",
-        "Same-day vs. 1d/3d/7d COMEX gold returns and significance testing",
-        "Live statistics, downloadable CSV findings, and automated PDF export"
+        "Check columns, fix dates, remove broken rows, and spot duplicates or missing values",
+        "See how headline tone, news volume, and key tags change across months and years",
+        "Match headlines to real daily gold prices for same-day, 1-day, 3-day, and 7-day moves",
+        "Automatically update takeaways from the active data and export CSV or PDF reports"
       )
     )
 
@@ -919,10 +919,10 @@ server <- function(input, output, session) {
     same_day_str <- if (!is.null(m_stats) && !is.na(m_stats$same_day_acc)) sprintf("%.1f%%", m_stats$same_day_acc) else "N/A"
 
     meth_cards <- list(
-      list("01", "Data Validation", "Schema checks, malformed-date removal, invalid sentiment detection, and duplicate auditing"),
-      list("02", "Exploratory Analysis", "Dynamic Univariate, Bivariate, and Multivariate visualisations with live filtered statistics"),
-      list("03", "Real Market Returns", "Matching headlines to historical COMEX Gold (GC=F) closes for Same-Day, 1d, 3d, and 7d returns"),
-      list("04", "Insights & Reporting", "Live-computed analytical findings, statistical significance, and PDF/CSV report exports")
+      list("01", "Check & Clean Data", "Check columns, remove invalid dates, spot bad labels, and count duplicate headlines"),
+      list("02", "Explore Patterns", "Interactive charts showing headline tone, yearly volume, and relationships between tags"),
+      list("03", "Real Gold Prices", "Compare headlines with real daily gold prices on the same day and 1, 3, and 7 days later"),
+      list("04", "Insights & Reports", "Plain-language takeaways calculated live from your data, plus CSV and PDF downloads")
     )
 
     tagList(
@@ -939,9 +939,9 @@ server <- function(input, output, session) {
           div(
             class = "overview-card",
             h4("Objective"),
-            tags$p(HTML(sprintf("Investigate whether <em>headline semantics</em> — sentiment polarity, information time-horizon, and comparative asset framing — explain contemporaneous moves and relate to future <strong>gold price direction</strong> across <strong>%s</strong> validated headlines.", total_n))),
+            tags$p(HTML(sprintf("Find out whether the tone and wording of gold news headlines — positive or negative mood, past vs. future outlook, and comparisons with other assets — match <strong>same-day gold price moves</strong> and help predict future <strong>gold price direction</strong> across <strong>%s</strong> checked headlines.", total_n))),
             h4("Problem Statement"),
-            tags$p(HTML("Headline annotation alignment measures internal label consistency, not future trading performance. This dashboard pairs the annotated news corpus with <strong>real historical COMEX gold prices</strong> to test same-day vs. multi-day forward returns with <strong>statistical significance</strong>.")),
+            tags$p(HTML("Headlines often sound positive when gold goes up and negative when gold goes down, but that only shows how articles are written — not whether they can predict tomorrow's price. This dashboard compares the news headlines with <strong>real daily gold market prices</strong> to test whether headline tone reflects same-day moves or actually predicts prices <strong>1, 3, and 7 days later</strong>.")) ,
             h4("Methodology"),
             styled_kable(methodology_tbl)
           )
