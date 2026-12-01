@@ -25,19 +25,19 @@ source(file.path(app_dir, "R", "data_validation.R"), local = TRUE)
 source(file.path(app_dir, "R", "gold_market_analysis.R"), local = TRUE)
 source(file.path(app_dir, "R", "insights_generator.R"), local = TRUE)
 
-# -- Colour palette ------------------------------------------------------------
+# -- Refined colour palette (Midnight Gold) ------------------------------------
 SENTIMENT_COLOURS <- c(
-  "positive" = "#27ae60",
-  "neutral"  = "#f39c12",
-  "none"     = "#95a5a6",
-  "negative" = "#c0392b"
+  "positive" = "#34D399",
+  "neutral"  = "#F4B860",
+  "none"     = "#94A3B8",
+  "negative" = "#F87171"
 )
-GOLD_AMBER   <- "#e8b923"
-UP_GREEN     <- "#27ae60"
-DOWN_RED     <- "#c0392b"
-CONST_ORANGE <- "#f39c12"
-PAST_BLUE    <- "#2980b9"
-FUTURE_ORG   <- "#e67e22"
+GOLD_AMBER    <- "#D9AE55"
+UP_GREEN      <- "#34D399"
+DOWN_RED      <- "#F87171"
+CONST_ORANGE  <- "#F4B860"
+PAST_BLUE     <- "#60A5FA"
+FUTURE_PURPLE <- "#A78BFA"
 
 # -- Default datasets ----------------------------------------------------------
 DATA_PATHS <- c(
@@ -92,19 +92,19 @@ styled_kable <- function(df) {
 dark_ggplot_theme <- function(base_size = 13) {
   theme_minimal(base_size = base_size) +
     theme(
-      text              = element_text(family = "sans", colour = "#ecf0f1"),
-      plot.title        = element_text(colour = "#ecf0f1", face = "bold", size = 15, margin = ggplot2::margin(b = 14)),
-      axis.title        = element_text(colour = "#ecf0f1", face = "bold", size = 12.5),
-      axis.text         = element_text(colour = "#aab4be", size = 11.5),
+      text              = element_text(family = "sans", colour = "#E7EDF5"),
+      plot.title        = element_text(colour = "#D9AE55", face = "bold", size = 15, margin = ggplot2::margin(b = 14)),
+      axis.title        = element_text(colour = "#A7B4C6", face = "bold", size = 12),
+      axis.text         = element_text(colour = "#A7B4C6", size = 11),
       panel.background  = element_rect(fill = "transparent", colour = NA),
       plot.background   = element_rect(fill = "transparent", colour = NA),
-      panel.grid.major  = element_line(colour = "rgba(255,255,255,0.08)"),
+      panel.grid.major  = element_line(colour = "#26364D"),
       panel.grid.minor  = element_blank(),
-      legend.background = element_rect(fill = "rgba(26,26,46,0.85)", colour = "#2c3e50"),
-      legend.text       = element_text(colour = "#ecf0f1", size = 11.5),
-      legend.title      = element_text(colour = "#ecf0f1", size = 11.5),
-      strip.background  = element_rect(fill = "#16213e", colour = "#2c3e50"),
-      strip.text        = element_text(colour = "#e8b923", face = "bold", size = 11.5)
+      legend.background = element_rect(fill = "#121E31", colour = "#2B3B52"),
+      legend.text       = element_text(colour = "#E7EDF5", size = 11.5),
+      legend.title      = element_text(colour = "#D9AE55", size = 11.5),
+      strip.background  = element_rect(fill = "#192941", colour = "#2B3B52"),
+      strip.text        = element_text(colour = "#D9AE55", face = "bold", size = 11.5)
     )
 }
 
@@ -114,17 +114,17 @@ style_plotly <- function(p, height = 420, top_margin = 62) {
       height        = height,
       paper_bgcolor = "rgba(0,0,0,0)",
       plot_bgcolor  = "rgba(0,0,0,0)",
-      font          = list(family = "Inter, sans-serif", size = 13.5, color = "#ecf0f1"),
-      title         = list(y = 0.96, yanchor = "top"),
+      font          = list(family = "Inter, sans-serif", size = 13.5, color = "#E7EDF5"),
+      title         = list(y = 0.96, yanchor = "top", font = list(color = "#D9AE55")),
       margin        = list(l = 55, r = 20, t = top_margin, b = 45),
       legend        = list(
-        bgcolor     = "rgba(26,26,46,0.85)",
-        bordercolor = "#2c3e50",
+        bgcolor     = "#121E31",
+        bordercolor = "#2B3B52",
         borderwidth = 1,
-        font        = list(size = 12.5, color = "#ecf0f1")
+        font        = list(size = 12.5, color = "#E7EDF5")
       ),
-      xaxis = list(gridcolor = "rgba(255,255,255,0.08)", zeroline = FALSE),
-      yaxis = list(gridcolor = "rgba(255,255,255,0.08)", zeroline = FALSE)
+      xaxis = list(gridcolor = "#26364D", zeroline = FALSE),
+      yaxis = list(gridcolor = "#26364D", zeroline = FALSE)
     ) %>%
     config(displayModeBar = "hover", displaylogo = FALSE)
 }
@@ -145,8 +145,8 @@ custom_css <- HTML("
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
 
 html {
-  background-color: #0f0f1a !important;
-  color: #ecf0f1 !important;
+  background-color: #0B1220 !important;
+  color: #E7EDF5 !important;
   font-family: 'Inter', sans-serif !important;
   font-size: 16px !important;
   margin: 0;
@@ -154,8 +154,8 @@ html {
 }
 
 body {
-  background-color: #0f0f1a !important;
-  color: #ecf0f1 !important;
+  background-color: #0B1220 !important;
+  color: #E7EDF5 !important;
   font-family: 'Inter', sans-serif !important;
   font-size: 15.5px !important;
   line-height: 1.6 !important;
@@ -171,10 +171,10 @@ body {
 .sidebar-panel {
   width: 310px;
   min-width: 310px;
-  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
-  border-right: 1px solid #2c3e50;
+  background: linear-gradient(180deg, #111B2E 0%, #15243A 100%);
+  border-right: 1px solid #2B3B52;
   padding: 1.3rem 1.15rem;
-  color: #bdc3c7;
+  color: #A7B4C6;
   font-size: 0.94rem;
   box-sizing: border-box;
   transition: all 0.2s ease;
@@ -185,39 +185,39 @@ body {
 }
 
 .sidebar-panel h2 {
-  color: #ecf0f1;
+  color: #E7EDF5;
   font-size: 1.5rem;
   font-weight: 700;
   margin-top: 0;
 }
 
 .sidebar-panel h3 {
-  color: #ecf0f1;
+  color: #E7EDF5;
   font-size: 1.12rem;
   font-weight: 700;
 }
 
 .sidebar-panel hr {
-  border-color: #2c3e50;
+  border-color: #2B3B52;
   margin: 0.9rem 0;
 }
 
 .main-panel {
   flex: 1;
   padding: 1.4rem 2.3rem;
-  background-color: #0f0f1a;
+  background-color: #0B1220;
   overflow-x: hidden;
   font-size: 1rem;
 }
 .main-panel h3 {
   font-size: 1.45rem;
   font-weight: 700;
-  color: #ecf0f1;
+  color: #E7EDF5;
 }
 .main-panel h4 {
   font-size: 1.18rem;
   font-weight: 700;
-  color: #ecf0f1;
+  color: #E7EDF5;
 }
 
 .topbar-row {
@@ -230,26 +230,27 @@ body {
 }
 
 .btn-sidebar-toggle {
-  background-color: #16213e !important;
-  color: #e8b923 !important;
-  border: 1px solid #2c3e50 !important;
+  background-color: #121E31 !important;
+  color: #D9AE55 !important;
+  border: 1px solid #2B3B52 !important;
   border-radius: 8px !important;
   padding: 0.38rem 0.85rem !important;
   font-weight: 600 !important;
   font-size: 0.88rem !important;
 }
 .btn-sidebar-toggle:hover {
-  border-color: #e8b923 !important;
-  background-color: rgba(232, 185, 35, 0.14) !important;
+  border-color: #D9AE55 !important;
+  background-color: rgba(217, 174, 85, 0.12) !important;
 }
 
 .count-badge {
-  background: rgba(232, 185, 35, 0.14);
-  border: 1px solid #e8b923;
-  color: #e8b923;
+  background: #121E31;
+  border: 1px solid #2B3B52;
+  border-left: 3px solid #D9AE55;
+  color: #E7EDF5;
   border-radius: 8px;
   padding: 0.42rem 0.85rem;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.88rem;
   display: inline-block;
 }
@@ -261,114 +262,117 @@ body {
   align-items: center;
   padding: 0.35rem 0.6rem;
   border-radius: 6px;
-  color: #ecf0f1;
+  color: #E7EDF5;
   font-weight: 500;
   cursor: pointer;
 }
 .sidebar-panel .shiny-input-radiogroup label:hover,
 .sidebar-panel .shiny-input-checkboxgroup label:hover {
-  background: rgba(232, 185, 35, 0.12);
+  background: rgba(217, 174, 85, 0.12);
 }
 .sidebar-panel .shiny-input-checkboxgroup input[type='checkbox'] {
-  accent-color: #e8b923;
+  accent-color: #D9AE55;
   margin-right: 0.55rem;
 }
 
 /* Buttons */
 .btn-reset {
   width: 100%;
-  background-color: #16213e !important;
-  color: #ecf0f1 !important;
-  border: 1px solid #e8b923 !important;
+  background-color: #121E31 !important;
+  color: #E7EDF5 !important;
+  border: 1px solid #2B3B52 !important;
   border-radius: 8px !important;
   padding: 0.42rem 0.8rem !important;
   font-weight: 600 !important;
   margin-bottom: 0.7rem !important;
 }
 .btn-reset:hover {
-  background-color: rgba(232, 185, 35, 0.18) !important;
-  color: #e8b923 !important;
+  background-color: rgba(217, 174, 85, 0.14) !important;
+  border-color: #D9AE55 !important;
+  color: #D9AE55 !important;
 }
 
 .btn-download {
-  background-color: #16213e !important;
-  color: #e8b923 !important;
-  border: 1px solid #e8b923 !important;
+  background-color: transparent !important;
+  color: #D9AE55 !important;
+  border: 1px solid #D9AE55 !important;
   border-radius: 8px !important;
   padding: 0.45rem 1rem !important;
   font-weight: 600 !important;
 }
 .btn-download:hover {
-  background-color: #e8b923 !important;
-  color: #0f0f1a !important;
+  background-color: rgba(217, 174, 85, 0.15) !important;
+  color: #E7EDF5 !important;
 }
 
 .btn-chart-dl {
   background-color: transparent !important;
-  color: #aab4be !important;
-  border: 1px solid #2c3e50 !important;
+  color: #A7B4C6 !important;
+  border: 1px solid #2B3B52 !important;
   border-radius: 6px !important;
   padding: 0.22rem 0.6rem !important;
-  font-size: 0.75rem !important;
+  font-size: 0.76rem !important;
 }
 .btn-chart-dl:hover {
-  color: #e8b923 !important;
-  border-color: #e8b923 !important;
+  color: #D9AE55 !important;
+  border-color: #D9AE55 !important;
+  background-color: rgba(217, 174, 85, 0.10) !important;
 }
 
-/* KPI card (compact) */
+/* KPI card (subtle border + gold top accent) */
 .kpi-card {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-  border: 1px solid #e8b923;
+  background: #121E31;
+  border: 1px solid #2B3B52;
+  border-top: 3px solid #D9AE55;
   border-radius: 10px;
-  padding: 0.72rem 0.65rem;
+  padding: 0.85rem 0.75rem;
   text-align: center;
-  margin-bottom: 0.45rem;
-  box-shadow: 0 3px 10px rgba(232, 185, 35, 0.12);
+  margin-bottom: 0.5rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
 }
 .kpi-card .kpi-label {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #aab4be;
+  letter-spacing: 0.07em;
+  color: #A7B4C6;
   margin-bottom: 0.25rem;
 }
 .kpi-card .kpi-value {
-  font-size: 1.5rem;
+  font-size: 1.65rem;
   font-weight: 700;
-  color: #e8b923;
+  color: #D9AE55;
   line-height: 1.1;
 }
 .kpi-card .kpi-sub {
-  font-size: 0.7rem;
-  color: #7f8c8d;
-  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  color: #A7B4C6;
+  margin-top: 0.22rem;
 }
 
 /* Metric box */
 .metric-box {
-  background: #1a1a2e;
-  border: 1px solid #2c3e50;
-  border-radius: 8px;
+  background: #121E31;
+  border: 1px solid #2B3B52;
+  border-radius: 10px;
   padding: 0.85rem 1rem;
   margin-bottom: 0.8rem;
 }
 .metric-box .m-label {
   font-size: 0.88rem;
-  color: #aab4be;
+  color: #A7B4C6;
 }
 .metric-box .m-value {
   font-size: 1.85rem;
   font-weight: 700;
-  color: #ecf0f1;
+  color: #E7EDF5;
 }
 
 /* Section header */
 .section-header {
   font-size: 1.6rem;
   font-weight: 700;
-  color: #e8b923;
-  border-bottom: 2px solid #e8b923;
+  color: #D9AE55;
+  border-bottom: 2px solid #D9AE55;
   padding-bottom: 0.3rem;
   margin-top: 1.2rem;
   margin-bottom: 1rem;
@@ -376,39 +380,39 @@ body {
 
 /* Insight box */
 .insight-box {
-  background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
-  border-left: 4px solid #e8b923;
+  background: #14243A;
+  border-left: 4px solid #D9AE55;
   border-radius: 8px;
   padding: 0.9rem 1.15rem;
   margin: 0.6rem 0;
-  color: #ecf0f1;
+  color: #E7EDF5;
   font-size: 0.96rem;
 }
 
 /* Small-font note below each plot */
 .plot-note {
-  background: rgba(22, 33, 62, 0.72);
-  border-left: 3px solid #e8b923;
+  background: #121E31;
+  border-left: 3px solid #D9AE55;
   border-radius: 6px;
   padding: 0.55rem 0.85rem;
   margin: 0.4rem 0 0.75rem 0;
-  color: #aab4be;
-  font-size: 0.8rem;
+  color: #A7B4C6;
+  font-size: 0.82rem;
   line-height: 1.45;
 }
 
 /* Overview & finding cards */
 .overview-card,
 .finding-card {
-  background: #16213e;
-  border: 1px solid #2c3e50;
+  background: #121E31;
+  border: 1px solid #2B3B52;
   border-radius: 10px;
   padding: 1rem 1.25rem;
   margin-bottom: 0.9rem;
 }
 .overview-card h4,
 .finding-card h4 {
-  color: #e8b923 !important;
+  color: #D9AE55 !important;
   font-size: 1.08rem !important;
   font-weight: 700;
   margin-top: 0;
@@ -418,17 +422,17 @@ body {
 .overview-card p,
 .overview-card ul {
   margin-bottom: 0.45rem;
-  color: #ecf0f1;
+  color: #E7EDF5;
 }
 
 
 /* Tabs */
 .nav-tabs {
-  border-bottom: 1px solid #2c3e50 !important;
+  border-bottom: 1px solid #2B3B52 !important;
   margin-bottom: 1rem;
 }
 .nav-tabs > li > a {
-  color: #aab4be !important;
+  color: #A7B4C6 !important;
   font-weight: 600 !important;
   font-size: 1rem !important;
   background: transparent !important;
@@ -437,17 +441,17 @@ body {
 .nav-tabs > li.active > a,
 .nav-tabs > li.active > a:hover,
 .nav-tabs > li.active > a:focus {
-  color: #e8b923 !important;
+  color: #D9AE55 !important;
   background: transparent !important;
   border: none !important;
-  border-bottom: 2px solid #e8b923 !important;
+  border-bottom: 2px solid #D9AE55 !important;
 }
 
 /* Dark tables (kableExtra) */
 .dark-table {
   width: 100%;
-  background-color: #16213e !important;
-  color: #ecf0f1 !important;
+  background-color: #121E31 !important;
+  color: #E7EDF5 !important;
   font-size: 0.94rem !important;
   border-collapse: collapse;
   border-radius: 8px;
@@ -455,58 +459,62 @@ body {
   margin-bottom: 1rem;
 }
 .dark-table th {
-  background-color: #1a1a2e !important;
-  color: #e8b923 !important;
-  border-bottom: 1px solid #2c3e50 !important;
+  background-color: #192941 !important;
+  color: #D9AE55 !important;
+  border-bottom: 1px solid #2B3B52 !important;
   padding: 0.6rem 0.8rem !important;
   text-align: left;
 }
 .dark-table td {
-  border-top: 1px solid #2c3e50 !important;
+  border-top: 1px solid #2B3B52 !important;
   padding: 0.5rem 0.8rem !important;
-  color: #ecf0f1 !important;
+  color: #E7EDF5 !important;
 }
-.dark-table tbody tr,
-.dark-table.table-hover > tbody > tr {
-  background-color: #16213e !important;
+.dark-table tbody tr:nth-child(odd),
+.dark-table.table-hover > tbody > tr:nth-child(odd) {
+  background-color: #121E31 !important;
+}
+.dark-table tbody tr:nth-child(even),
+.dark-table.table-hover > tbody > tr:nth-child(even) {
+  background-color: #16243A !important;
 }
 .dark-table.table-hover > tbody > tr:hover,
 .dark-table.table-hover > tbody > tr:hover > td,
 .dark-table.table-hover > tbody > tr:hover > th,
 .dark-table tbody tr:hover,
 .dark-table tbody tr:hover > td {
-  background-color: #24345a !important;
-  color: #ffffff !important;
+  background-color: #1F324D !important;
+  color: #E7EDF5 !important;
 }
 
 /* DT dark styling */
 .dataTables_wrapper {
-  color: #ecf0f1 !important;
+  color: #E7EDF5 !important;
   font-size: 0.94rem !important;
 }
 table.dataTable {
-  background-color: #16213e !important;
-  color: #ecf0f1 !important;
+  background-color: #121E31 !important;
+  color: #E7EDF5 !important;
 }
 table.dataTable thead th {
-  background-color: #1a1a2e !important;
-  color: #e8b923 !important;
-  border-bottom: 1px solid #2c3e50 !important;
+  background-color: #192941 !important;
+  color: #D9AE55 !important;
+  border-bottom: 1px solid #2B3B52 !important;
 }
 table.dataTable tbody tr,
 table.dataTable.stripe tbody tr.odd,
 table.dataTable.display tbody tr.odd,
 table.dataTable.display tbody tr.odd > .sorting_1,
 table.dataTable.order-column.stripe tbody tr.odd > .sorting_1 {
-  background-color: #16213e !important;
-  color: #ecf0f1 !important;
+  background-color: #121E31 !important;
+  color: #E7EDF5 !important;
 }
 table.dataTable.stripe tbody tr.even,
 table.dataTable.display tbody tr.even,
 table.dataTable.display tbody tr.even > .sorting_1,
 table.dataTable.order-column.stripe tbody tr.even > .sorting_1 {
-  background-color: #1a2642 !important;
-  color: #ecf0f1 !important;
+  background-color: #16243A !important;
+  color: #E7EDF5 !important;
 }
 table.dataTable tbody tr:hover,
 table.dataTable tbody tr:hover > td,
@@ -514,58 +522,58 @@ table.dataTable.hover tbody tr:hover,
 table.dataTable.display tbody tr:hover,
 table.dataTable.display tbody tr:hover > .sorting_1,
 table.dataTable.order-column.hover tbody tr:hover > .sorting_1 {
-  background-color: #24345a !important;
-  color: #ffffff !important;
+  background-color: #1F324D !important;
+  color: #E7EDF5 !important;
 }
 .dataTables_wrapper .dataTables_filter input,
 .dataTables_wrapper .dataTables_length select {
-  background-color: #1a1a2e !important;
-  color: #ecf0f1 !important;
-  border: 1px solid #2c3e50 !important;
+  background-color: #192941 !important;
+  color: #E7EDF5 !important;
+  border: 1px solid #2B3B52 !important;
 }
 .dataTables_wrapper .dataTables_info,
 .dataTables_wrapper .dataTables_paginate .paginate_button {
-  color: #aab4be !important;
+  color: #A7B4C6 !important;
 }
 
 /* Text inputs & selectize */
 .form-control, .selectize-input {
-  background-color: #1a1a2e !important;
-  color: #ecf0f1 !important;
-  border: 1px solid #2c3e50 !important;
+  background-color: #192941 !important;
+  color: #E7EDF5 !important;
+  border: 1px solid #2B3B52 !important;
 }
 .selectize-dropdown {
-  background-color: #16213e !important;
-  color: #ecf0f1 !important;
-  border: 1px solid #2c3e50 !important;
+  background-color: #121E31 !important;
+  color: #E7EDF5 !important;
+  border: 1px solid #2B3B52 !important;
 }
 .selectize-input > div {
-  background: #e8b923 !important;
-  color: #0f0f1a !important;
+  background: #D9AE55 !important;
+  color: #0B1220 !important;
   font-weight: 600 !important;
 }
 
 /* Status alerts */
 .alert-warn-dark {
-  background: rgba(243, 156, 18, 0.15);
-  border-left: 4px solid #f39c12;
-  color: #ecf0f1;
+  background: rgba(244, 184, 96, 0.14);
+  border-left: 4px solid #F4B860;
+  color: #E7EDF5;
   padding: 1rem 1.2rem;
   border-radius: 8px;
   margin: 1rem 0;
 }
 .alert-err-dark {
-  background: rgba(192, 57, 43, 0.18);
-  border-left: 4px solid #e74c3c;
-  color: #ecf0f1;
+  background: rgba(248, 113, 113, 0.15);
+  border-left: 4px solid #F87171;
+  color: #E7EDF5;
   padding: 1rem 1.2rem;
   border-radius: 8px;
   margin: 1rem 0;
 }
 .alert-ok-dark {
-  background: rgba(39, 174, 96, 0.15);
-  border-left: 4px solid #27ae60;
-  color: #ecf0f1;
+  background: rgba(52, 211, 153, 0.14);
+  border-left: 4px solid #34D399;
+  color: #E7EDF5;
   padding: 0.9rem 1.2rem;
   border-radius: 8px;
   margin: 0.8rem 0;
@@ -573,7 +581,7 @@ table.dataTable.order-column.hover tbody tr:hover > .sorting_1 {
 
 @media (max-width: 900px) {
   .app-wrapper { flex-direction: column; }
-  .sidebar-panel { width: 100%; min-width: 100%; border-right: none; border-bottom: 1px solid #2c3e50; }
+  .sidebar-panel { width: 100%; min-width: 100%; border-right: none; border-bottom: 1px solid #2B3B52; }
   .main-panel { padding: 1.1rem 1rem; }
 }
 ")
@@ -626,7 +634,7 @@ ui <- fluidPage(
         tags$hr(),
         h3("Global Filters"),
         uiOutput("sidebar_record_count_ui"),
-        tags$p(style = "font-size:0.84rem;color:#7f8c8d;margin-top:0.4rem;", "Applied to visualisations"),
+        tags$p(style = "font-size:0.84rem;color:#A7B4C6;margin-top:0.4rem;", "Applied to visualisations"),
         actionButton("reset_filters", "Reset Filters", class = "btn-reset"),
         sliderInput(
           inputId = "year_range",
@@ -669,9 +677,9 @@ ui <- fluidPage(
         uiOutput("topbar_record_badge_ui")
       ),
       uiOutput("page_content"),
-      tags$hr(style = "border-color:#2c3e50;margin-top:2rem;"),
+      tags$hr(style = "border-color:#2B3B52;margin-top:2rem;"),
       div(
-        style = "text-align:center;color:#7f8c8d;font-size:0.88rem;padding-bottom:1rem;",
+        style = "text-align:center;color:#A7B4C6;font-size:0.88rem;padding-bottom:1rem;",
         HTML("Gold Market Sentiment Analysis Dashboard &nbsp;|&nbsp; Built with R, Shiny, Plotly &amp; R Markdown")
       )
     )
@@ -708,7 +716,7 @@ server <- function(input, output, session) {
     }
     if (!is.null(b$data) && !is.null(b$report)) {
       div(
-        style = "font-size:0.82rem;color:#aab4be;margin-top:0.2rem;",
+        style = "font-size:0.82rem;color:#A7B4C6;margin-top:0.2rem;",
         HTML(sprintf("Active: <strong>%s</strong><br/>Valid rows: <strong>%s</strong> / %s",
                      htmltools::htmlEscape(b$report$source_name),
                      comma(b$report$clean_rows), comma(b$report$raw_rows)))
@@ -920,10 +928,10 @@ server <- function(input, output, session) {
     tagList(
       div(
         style = "text-align:center;padding:0.8rem 0 0.4rem;",
-        h1(style = "color:#e8b923;font-size:2.45rem;margin:0;font-weight:700;", "Gold Market Sentiment Analysis"),
-        p(style = "color:#aab4be;font-size:1.15rem;margin-top:0.3rem;", "A News-Driven Approach to Price Direction Prediction")
+        h1(style = "color:#D9AE55;font-size:2.45rem;margin:0;font-weight:700;", "Gold Market Sentiment Analysis"),
+        p(style = "color:#A7B4C6;font-size:1.15rem;margin-top:0.3rem;", "A News-Driven Approach to Price Direction Prediction")
       ),
-      tags$hr(style = "border-color:#2c3e50;"),
+      tags$hr(style = "border-color:#2B3B52;"),
       section_header_ui("Project Overview"),
       fluidRow(
         column(
@@ -961,7 +969,7 @@ server <- function(input, output, session) {
           )
         )
       ),
-      tags$hr(style = "border-color:#2c3e50;"),
+      tags$hr(style = "border-color:#2B3B52;"),
       section_header_ui("Key Performance Indicators"),
       fluidRow(
         column(2, kpi_card_ui("Valid Headlines", total_n, yr_span)),
@@ -976,17 +984,17 @@ server <- function(input, output, session) {
         column(3, kpi_card_ui("Corr: Up<->Down", corr_ud, "Directional exclusivity")),
         column(3, kpi_card_ui("Corr: Past<->Future", corr_pf, "Temporal exclusivity"))
       ),
-      tags$hr(style = "border-color:#2c3e50;"),
+      tags$hr(style = "border-color:#2B3B52;"),
       section_header_ui("Methodology Summary"),
       fluidRow(
         lapply(meth_cards, function(m) {
           column(
             3,
             div(
-              style = "background:#16213e;border:1px solid #2c3e50;border-radius:10px;padding:1rem;text-align:center;height:205px;display:flex;flex-direction:column;justify-content:center;margin-bottom:0.8rem;",
-              div(style = "font-size:2.1rem;color:#e8b923;font-weight:900;", m[[1]]),
-              div(style = "font-size:1.1rem;font-weight:700;color:#ecf0f1;margin:0.4rem 0;", m[[2]]),
-              div(style = "font-size:0.86rem;color:#aab4be;", m[[3]])
+              style = "background:#121E31;border:1px solid #2B3B52;border-radius:10px;padding:1rem;text-align:center;height:205px;display:flex;flex-direction:column;justify-content:center;margin-bottom:0.8rem;",
+              div(style = "font-size:2.1rem;color:#D9AE55;font-weight:900;", m[[1]]),
+              div(style = "font-size:1.1rem;font-weight:700;color:#E7EDF5;margin:0.4rem 0;", m[[2]]),
+              div(style = "font-size:0.86rem;color:#A7B4C6;", m[[3]])
             )
           )
         })
@@ -1157,7 +1165,7 @@ server <- function(input, output, session) {
 
   output$table_caption_ui <- renderUI({
     out <- table_filtered_df()
-    tags$p(style = "color:#aab4be;font-size:0.95rem;margin-top:0.4rem;",
+    tags$p(style = "color:#A7B4C6;font-size:0.95rem;margin-top:0.4rem;",
            sprintf("Showing %s matching rows.", comma(nrow(out))))
   })
 
@@ -1193,7 +1201,7 @@ server <- function(input, output, session) {
 
     ggplot(long_cor, aes(x = Var1, y = Var2, fill = Correlation,
                          text = paste0(Var1, " vs ", Var2, "<br>r = ", Correlation))) +
-      geom_tile(colour = "#0f0f1a", linewidth = 0.5) +
+      geom_tile(colour = "#0B1220", linewidth = 0.5) +
       geom_text(aes(label = sprintf("%.2f", Correlation)), colour = "#111111", size = 3.5, fontface = "bold") +
       scale_fill_gradient2(low = "#c0392b", mid = "white", high = "#27ae60",
                            midpoint = 0, limits = c(-1, 1), name = "r") +
@@ -1256,11 +1264,11 @@ server <- function(input, output, session) {
             column(6, plotlyOutput("fig9_plot", height = "450px"), chart_card_footer("fig9_note", "dl_fig9")),
             column(6, plotlyOutput("fig10_plot", height = "450px"), chart_card_footer("fig10_note", "dl_fig10"))
           ),
-          tags$hr(style = "border-color:#2c3e50;"),
+          tags$hr(style = "border-color:#2B3B52;"),
           fluidRow(
             column(12, plotlyOutput("fig11_plot", height = "480px"), chart_card_footer("fig11_note", "dl_fig11"))
           ),
-          tags$hr(style = "border-color:#2c3e50;"),
+          tags$hr(style = "border-color:#2B3B52;"),
           fluidRow(
             column(12, plotlyOutput("fig12_plot", height = "420px"), chart_card_footer("fig12_note", "dl_fig12"))
           )
@@ -1278,7 +1286,7 @@ server <- function(input, output, session) {
             column(12, plotlyOutput("market_dist_plot", height = "440px"),
                    chart_card_footer("market_dist_note", "dl_market_dist"))
           ),
-          tags$hr(style = "border-color:#2c3e50;"),
+          tags$hr(style = "border-color:#2B3B52;"),
           h4("Headline Annotation Alignment vs. Actual Realised Market Accuracy"),
           uiOutput("market_validity_table_ui"),
           h4("Mean Returns (%) & Up-Day Rate by Sentiment Class"),
@@ -1312,7 +1320,7 @@ server <- function(input, output, session) {
       )
     ggplot(sent_counts, aes(x = Sentiment, y = Count, fill = Sentiment, text = tip)) +
       geom_col(width = 0.65) +
-      geom_text(aes(label = label), vjust = -0.3, colour = "#ecf0f1", size = 3.5) +
+      geom_text(aes(label = label), vjust = -0.3, colour = "#E7EDF5", size = 3.5) +
       scale_fill_manual(values = SENTIMENT_COLOURS, guide = "none") +
       scale_y_continuous(labels = comma, expand = expansion(mult = c(0, 0.22))) +
       labs(title = "Fig 1 – Sentiment Distribution", x = "Sentiment", y = "Count") +
@@ -1325,12 +1333,12 @@ server <- function(input, output, session) {
     max_y <- max(annual$Count, na.rm = TRUE)
     p <- ggplot(annual, aes(x = Year, y = Count))
     if (min(annual$Year) <= 2009 && max(annual$Year) >= 2008) {
-      p <- p + annotate("rect", xmin = 2007.5, xmax = 2009.5, ymin = 0, ymax = max_y * 1.1, fill = "#c0392b", alpha = 0.12) +
-        annotate("text", x = 2008.5, y = max_y * 0.88, label = "GFC", colour = "#c0392b", size = 3.5)
+      p <- p + annotate("rect", xmin = 2007.5, xmax = 2009.5, ymin = 0, ymax = max_y * 1.1, fill = DOWN_RED, alpha = 0.12) +
+        annotate("text", x = 2008.5, y = max_y * 0.88, label = "GFC", colour = DOWN_RED, size = 3.5)
     }
     if (min(annual$Year) <= 2012 && max(annual$Year) >= 2011) {
-      p <- p + annotate("rect", xmin = 2010.5, xmax = 2012.5, ymin = 0, ymax = max_y * 1.1, fill = "#27ae60", alpha = 0.12) +
-        annotate("text", x = 2011.5, y = max_y * 0.88, label = "Gold Peak", colour = "#27ae60", size = 3.5)
+      p <- p + annotate("rect", xmin = 2010.5, xmax = 2012.5, ymin = 0, ymax = max_y * 1.1, fill = UP_GREEN, alpha = 0.12) +
+        annotate("text", x = 2011.5, y = max_y * 0.88, label = "Gold Peak", colour = UP_GREEN, size = 3.5)
     }
     p +
       geom_area(fill = GOLD_AMBER, alpha = 0.18) +
@@ -1366,7 +1374,7 @@ server <- function(input, output, session) {
     ggplot(prev_df, aes(x = Variable, y = Pct, fill = Status, text = tip)) +
       geom_col(position = "stack", width = 0.7) +
       coord_flip() +
-      scale_fill_manual(values = c("Present (1)" = PAST_BLUE, "Absent (0)" = "#bdc3c7")) +
+      scale_fill_manual(values = c("Present (1)" = PAST_BLUE, "Absent (0)" = "#475569")) +
       labs(title = "Fig 3 – Binary Indicator Prevalence", x = NULL, y = "Proportion (%)", fill = NULL) +
       dark_ggplot_theme()
   }
@@ -1377,7 +1385,7 @@ server <- function(input, output, session) {
       geom_area(fill = GOLD_AMBER, alpha = 0.18) +
       geom_line(colour = GOLD_AMBER, linewidth = 1.1) +
       geom_point(aes(text = paste0("Month: ", Month_Name, "<br>Headlines: ", comma(Count))),
-                 colour = "#c8960c", fill = GOLD_AMBER, shape = 21, size = 3.5, stroke = 1) +
+                 colour = "#B68B38", fill = GOLD_AMBER, shape = 21, size = 3.5, stroke = 1) +
       scale_y_continuous(labels = comma) +
       labs(title = "Fig 4 – Monthly Seasonality (Filtered)", x = "Month", y = "Headlines") +
       dark_ggplot_theme()
@@ -1435,7 +1443,7 @@ server <- function(input, output, session) {
              tip = paste0("Sentiment: ", Sentiment, "<br>Asset Comparison Rate: ", lbl))
     ggplot(asset_df, aes(x = Sentiment, y = AssetRate, fill = Sentiment, text = tip)) +
       geom_col(width = 0.6) +
-      geom_text(aes(label = lbl), vjust = -0.4, colour = "#ecf0f1", size = 3.6) +
+      geom_text(aes(label = lbl), vjust = -0.4, colour = "#E7EDF5", size = 3.6) +
       scale_fill_manual(values = SENTIMENT_COLOURS, guide = "none") +
       scale_y_continuous(labels = percent_format(), expand = expansion(mult = c(0, 0.18))) +
       labs(title = "Fig 7 – Asset Comparison Rate by Sentiment",
@@ -1485,7 +1493,7 @@ server <- function(input, output, session) {
     ggplot(tri_df, aes(x = Direction, y = Rate, fill = InfoType, text = tip)) +
       geom_col(position = position_dodge(width = 0.75), width = 0.7) +
       facet_wrap(~ Sentiment, nrow = 1) +
-      scale_fill_manual(values = c("Past Information" = PAST_BLUE, "Future Information" = FUTURE_ORG)) +
+      scale_fill_manual(values = c("Past Information" = PAST_BLUE, "Future Information" = FUTURE_PURPLE)) +
       scale_y_continuous(labels = percent_format()) +
       labs(title = "Fig 10 – Info Time-Horizon × Direction × Sentiment",
            x = "Direction", y = "Proportion with Info Cue", fill = NULL) +
@@ -1520,7 +1528,7 @@ server <- function(input, output, session) {
       ungroup() %>%
       mutate(Sentiment = factor(Sentiment, levels = rev(SENTIMENT_LEVELS)))
     ggplot(heat_df, aes(x = Month_Name, y = Sentiment, fill = Prop, text = tip)) +
-      geom_tile(colour = "#0f0f1a", linewidth = 0.7) +
+      geom_tile(colour = "#0B1220", linewidth = 0.7) +
       geom_text(aes(label = sprintf("%.1f%%", Prop * 100), colour = txt_col), size = 3.8, fontface = "bold") +
       scale_colour_identity(guide = "none") +
       scale_fill_gradientn(colours = c("#f7fbff", "#6baed6", "#08519c"),
@@ -1562,7 +1570,7 @@ server <- function(input, output, session) {
         content  = function(file) {
           df <- filtered_df()
           req(df, nrow(df) > 0)
-          gg <- builder(df) + theme(plot.background = element_rect(fill = "#0f0f1a", colour = NA))
+          gg <- builder(df) + theme(plot.background = element_rect(fill = "#0B1220", colour = NA))
           ggplot2::ggsave(file, plot = gg, width = 10, height = 6, dpi = 150)
         }
       )
@@ -1577,7 +1585,7 @@ server <- function(input, output, session) {
       mutate(tip = paste0("Sentiment: ", Sentiment, "<br>Horizon: ", Horizon,
                           "<br>Mean Return: ", sprintf("%+.3f%%", Mean_Ret), "<br>N: ", comma(N)))
     ggplot(sum_df, aes(x = Horizon, y = Mean_Ret, fill = Sentiment, text = tip)) +
-      geom_hline(yintercept = 0, colour = "#7f8c8d", linetype = "dashed") +
+      geom_hline(yintercept = 0, colour = "#A7B4C6", linetype = "dashed") +
       geom_col(position = position_dodge(width = 0.75), width = 0.68) +
       scale_fill_manual(values = SENTIMENT_COLOURS) +
       labs(title = "Mean Realised COMEX Gold (GC=F) Return by Headline Sentiment & Horizon",
@@ -1591,8 +1599,8 @@ server <- function(input, output, session) {
              as.character(Sentiment) %in% c("positive", "negative"))
     validate(need(nrow(sub_df) > 10, "Insufficient matched positive/negative records for return distribution."))
     ggplot(sub_df, aes(x = Sentiment, y = Return_Pct, fill = Sentiment)) +
-      geom_hline(yintercept = 0, colour = "#7f8c8d", linetype = "dashed") +
-      geom_boxplot(alpha = 0.8, outlier.alpha = 0.25, colour = "#ecf0f1") +
+      geom_hline(yintercept = 0, colour = "#A7B4C6", linetype = "dashed") +
+      geom_boxplot(alpha = 0.8, outlier.alpha = 0.25, colour = "#E7EDF5") +
       facet_wrap(~ Horizon, nrow = 1) +
       scale_fill_manual(values = SENTIMENT_COLOURS, guide = "none") +
       coord_cartesian(ylim = c(-4.5, 4.5)) +
@@ -1618,7 +1626,7 @@ server <- function(input, output, session) {
     filename = function() "market_returns_by_horizon.png",
     content = function(file) {
       ms <- filtered_market_stats(); req(ms)
-      gg <- make_market_horizon_gg(ms) + theme(plot.background = element_rect(fill = "#0f0f1a", colour = NA))
+      gg <- make_market_horizon_gg(ms) + theme(plot.background = element_rect(fill = "#0B1220", colour = NA))
       ggplot2::ggsave(file, plot = gg, width = 10, height = 5.5, dpi = 150)
     }
   )
@@ -1627,7 +1635,7 @@ server <- function(input, output, session) {
     filename = function() "market_same_vs_next_day_dist.png",
     content = function(file) {
       ms <- filtered_market_stats(); req(ms)
-      gg <- make_market_dist_gg(ms) + theme(plot.background = element_rect(fill = "#0f0f1a", colour = NA))
+      gg <- make_market_dist_gg(ms) + theme(plot.background = element_rect(fill = "#0B1220", colour = NA))
       ggplot2::ggsave(file, plot = gg, width = 10, height = 5.5, dpi = 150)
     }
   )
@@ -1692,9 +1700,9 @@ server <- function(input, output, session) {
     tagList(
       section_header_ui("Key Insights & Conclusions"),
       div(
-        style = "background:#16213e;border-radius:12px;padding:1.1rem 1.4rem;border:1px solid #2c3e50;margin-bottom:1rem;",
+        style = "background:#121E31;border-radius:12px;padding:1.1rem 1.4rem;border:1px solid #2B3B52;margin-bottom:1rem;",
         tags$p(
-          style = "color:#aab4be;font-size:1rem;margin:0;",
+          style = "color:#A7B4C6;font-size:1rem;margin:0;",
           HTML("Every statistic, correlation, p-value, and conclusion below is <strong>computed dynamically</strong> from the active dataset and historical gold price series.")
         )
       ),
@@ -1732,7 +1740,7 @@ server <- function(input, output, session) {
               h4("Practical Implications"),
               lapply(ins$implications, function(x) {
                 div(class = "insight-box",
-                    HTML(paste0('<strong style="color:#e8b923;">', x[1], "</strong> — ", x[2])))
+                    HTML(paste0('<strong style="color:#D9AE55;">', x[1], "</strong> — ", x[2])))
               })
             ),
             column(
@@ -1740,14 +1748,14 @@ server <- function(input, output, session) {
               h4("Future Work"),
               lapply(future_work, function(m) {
                 div(
-                  style = "background:#1a1a2e;border:1px solid #2c3e50;border-radius:8px;padding:0.9rem 1rem;margin:0.5rem 0;",
+                  style = "background:#192941;border:1px solid #2B3B52;border-radius:8px;padding:0.9rem 1rem;margin:0.5rem 0;",
                   tags$strong(style = paste0("color:", GOLD_AMBER, ";font-size:1.05rem;"), m[1]),
-                  div(style = "color:#aab4be;font-size:0.95rem;margin-top:0.35rem;", m[2])
+                  div(style = "color:#A7B4C6;font-size:0.95rem;margin-top:0.35rem;", m[2])
                 )
               })
             )
           ),
-          tags$hr(style = "border-color:#2c3e50;"),
+          tags$hr(style = "border-color:#2B3B52;"),
           h4("Export Complete Dynamic Results"),
           fluidRow(
             column(4, downloadButton("download_findings_csv", "Download Findings Summary (CSV)", class = "btn-download")),
@@ -1769,10 +1777,10 @@ server <- function(input, output, session) {
       values   = ~Count,
       type     = "pie",
       hole     = 0.42,
-      marker   = list(colors = cols, line = list(color = "#0f0f1a", width = 1.5)),
+      marker   = list(colors = cols, line = list(color = "#0B1220", width = 1.5)),
       textinfo = "label+percent"
     ) %>%
-      layout(title = list(text = "Sentiment Share (Active Dataset)", font = list(color = "#ecf0f1"))) %>%
+      layout(title = list(text = "Sentiment Share (Active Dataset)", font = list(color = "#E7EDF5"))) %>%
       style_plotly(350)
   })
 
