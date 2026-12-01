@@ -1,7 +1,7 @@
 # Gold Market Sentiment Analysis - Interactive Dashboard
 
 > **A News-Driven Approach to Gold Price Direction Prediction**  
-> Interactive web dashboard available in both **Python / Streamlit (`app.py`)** and **R / Shiny (`app.R`)**, built on the [Gold Market Sentiment dataset](https://www.kaggle.com/datasets/sid321axn/gold-price-prediction-dataset) (Sinha & Khandait, 2000-2019).
+> Interactive **R / Shiny (`app.R`)** web dashboard built on the [Gold Market Sentiment dataset](https://www.kaggle.com/datasets/sid321axn/gold-price-prediction-dataset) (Sinha & Khandait, 2000-2019).
 
 ---
 
@@ -27,18 +27,14 @@ This project investigates whether **headline semantics** — sentiment polarity,
 
 ```
 Visu/
-├── app.py                          # Main Streamlit application (Python)
 ├── app.R                           # Main Shiny application (R)
 ├── R/
 │   ├── data_validation.R           # Schema, date, sentiment, duplicate & correlation validation
 │   ├── gold_market_analysis.R      # Historical GC=F return matching & statistical tests
 │   └── insights_generator.R        # Dynamic insights, CSV findings, and dynamic plot notes
 ├── report_template.Rmd             # Parameterised R Markdown PDF report template
-├── requirements.txt                # Python dependencies
 ├── README.md                       # Project documentation
 ├── .gitignore                      # Git exclusions
-├── .streamlit/
-│   └── config.toml                 # Streamlit theme configuration
 ├── data/
 │   ├── gold-dataset-sinha-khandait.csv   # News corpus (10,570 raw / 10,405 valid-date rows)
 │   └── gold_prices_historical.csv        # Historical COMEX Gold (GC=F) daily prices (2000-2026)
@@ -64,16 +60,7 @@ Visu/
 
 ## Setup & Installation
 
-### Option A: Python / Streamlit (`app.py`)
-
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
-
-The app opens at **http://localhost:8501**.
-
-### Option B: R / Shiny (`app.R`)
+### R / Shiny (`app.R`)
 
 Install the required R packages:
 
@@ -91,7 +78,7 @@ Run the Shiny app:
 Rscript -e "shiny::runApp('app.R', port = 8502, launch.browser = TRUE)"
 ```
 
-The dataset is bundled at `data/gold-dataset-sinha-khandait.csv`, and both `app.py` and `app.R` also support uploading a CSV directly from the sidebar if needed.
+The dataset is bundled at `data/gold-dataset-sinha-khandait.csv`.
 
 ---
 
@@ -138,15 +125,6 @@ The dataset is bundled at `data/gold-dataset-sinha-khandait.csv`, and both `app.
 
 ---
 
-## Deploy on Streamlit Community Cloud
-
-1. Push this repository to GitHub (the `data/` CSV is already included).
-2. Go to [share.streamlit.io](https://share.streamlit.io) and sign in.
-3. Click **New app** -> select your repository, branch `main`, and set the main file path to `app.py`.
-4. Click **Deploy**.
-
----
-
 ## Data Source
 
 **Gold Market Sentiment Dataset**  
@@ -160,7 +138,6 @@ Available at: [Kaggle](https://www.kaggle.com/datasets/sid321axn/gold-price-pred
 
 | Tool | Purpose |
 |---|---|
-| **Python / Streamlit** | Web application framework (`app.py`) |
 | **R / Shiny** | Web application framework (`app.R`) |
 | **tidyverse / ggplot2 / scales / gridExtra** | Data wrangling & static/layered plots |
 | **corrplot / GGally** | Correlation & multivariate analysis |
