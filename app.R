@@ -798,7 +798,7 @@ ui <- fluidPage(
       tags$hr(),
       tags$small(
         style = "font-size:0.84rem;line-height:1.5;display:block;",
-        HTML("Default: <em>Sinha &amp; Khandait</em><br/>Historical Prices: COMEX Gold (GC=F)")
+        HTML("Default: <a href='https://www.kaggle.com/datasets/sid321axn/gold-price-prediction-dataset' target='_blank' rel='noopener noreferrer' style='color:#D9AE55;text-decoration:underline;'><em>Sinha &amp; Khandait</em></a><br/>Historical Prices: COMEX Gold (GC=F)")
       )
     ),
 
